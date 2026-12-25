@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reedify: markana göre çalışan alışveriş asistanı</title>
+<meta name="description" content="Shopify moda mağazan için alışveriş asistanı. Senin tonunla konuşur, kurallarına uyar, stoktaki ürünü önerir.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--mercan:#db4b2c;--ink:#000;--beyaz:#fff;--tebesir:#eef0f1;--camel:#c08a55;--indigo:#33507f;--gok:#c3d6e8;--gri:#5b5f63;--kenar:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--beyaz);color:var(--ink);font:400 18px/1.5 "Host Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:500;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(44px,5.7vw,92px)}
+h2{font-size:clamp(38px,5.2vw,80px)}
+h3{font-size:clamp(24px,2.3vw,34px);letter-spacing:-.025em;line-height:1.12}
+p{text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:3px}
+.or :focus-visible{outline-color:#000}
+.atla{position:absolute;left:-999px}.atla:focus{left:12px;top:12px;z-index:99;background:#fff;padding:12px}
+
+/* düğme: logodaki kare nokta */
+.dug{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 20px 0 24px;border:0;border-radius:6px;background:#000;color:#fff;font-family:inherit;font-size:17px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;white-space:nowrap}
+.dug::after{content:"";width:9px;height:9px;background:var(--mercan);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.dug:hover::after{transform:scale(1.9)}
+.link{font-weight:500;text-underline-offset:6px;text-decoration-thickness:2px;display:inline-flex;align-items:center;min-height:44px}
+
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:32px;height:72px;padding-inline:var(--kenar);background:#fff}
+header svg{height:30px;width:auto;display:block;fill:var(--mercan)}
+header nav{display:flex;gap:30px;margin-left:auto;font-size:16px}
+header nav a{text-decoration:none;padding:10px 0}header nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+header .dug{min-height:44px;font-size:16px;padding:0 16px 0 18px}
+
+/* ilk ekran */
+.ilk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);min-height:calc(100svh - 72px)}
+.ilk .soz{padding:clamp(28px,5vh,72px) clamp(20px,3vw,56px) clamp(28px,5vh,64px) var(--kenar);display:flex;flex-direction:column;justify-content:space-between;gap:36px}
+.ilk .alt{display:grid;gap:26px;max-width:470px;font-size:clamp(18px,1.45vw,22px);line-height:1.4}
+.cta{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;font-size:17px}
+.masa{position:relative;background:var(--mercan);overflow:hidden;display:grid;place-items:center;padding:32px clamp(16px,3vw,48px)}
+.masa>svg{position:absolute;inset:0;width:100%;height:100%}
+.dene{position:relative;width:min(100%,460px);display:grid;gap:14px}
+.sohbet{background:#fff;border-radius:18px;padding:20px;display:grid;gap:14px;align-content:start;min-height:374px;font-size:16.5px;line-height:1.42}
+.sohbet small{color:var(--gri);font-size:14px}
+.bal{padding:11px 15px;border-radius:16px;width:fit-content;max-width:88%}
+.bal.m{background:#000;color:#fff;margin-left:auto;border-bottom-right-radius:3px}
+.bal.a{background:var(--tebesir);border-bottom-left-radius:3px;max-width:94%}
+.bal.a span{opacity:0;animation:kel .25s forwards}
+@keyframes kel{to{opacity:1}}
+.ur{display:flex;gap:10px}
+.ur div{flex:1 1 0;max-width:50%;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;font-size:14px;line-height:1.25}
+.ur svg{width:44px;height:52px}
+.kul{font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-self:end}
+.kul b{font-weight:500;padding:5px 10px;border:1.5px dashed var(--mercan);border-radius:4px}
+.kul b.yeni{animation:dik .5s}
+@keyframes dik{0%{background:var(--mercan);color:#fff;transform:scale(1.08)}}
+.ayar{display:grid;gap:8px;background:#000;color:#fff;border-radius:18px;padding:14px}
+.ton{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:0;padding:0}
+.ton label{position:relative;cursor:pointer}
+.ton input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.ton span{display:grid;place-items:center;min-height:44px;border-radius:8px;font-size:16px;font-weight:500}
+.ton input:checked+span{background:#fff;color:#000}
+.ton input:focus-visible+span{outline:3px solid var(--gok);outline-offset:1px}
+.ana{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-inline:8px;cursor:pointer;font-size:16px}
+.ana input{appearance:none;width:46px;height:26px;border-radius:5px;background:#555;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.ana input::before{content:"";position:absolute;width:18px;height:18px;left:4px;top:4px;background:#fff;border-radius:2px;transition:transform .25s}
+.ana input:checked{background:var(--mercan)}.ana input:checked::before{transform:translateX(20px)}
+
+/* kaydırma sahneleri */
+.sahne{position:relative}
+.yap{position:sticky;top:0;height:100svh;overflow:hidden}
+#sorun{height:330vh;background:var(--tebesir)}
+#sorun .yap{display:grid;grid-template-rows:auto 1fr;padding:104px var(--kenar) 28px;gap:24px}
+#sorun .ust{display:flex;justify-content:space-between;gap:32px;align-items:end}
+#sorun h2{max-width:12ch}
+#sorun .bal{font-size:clamp(17px,1.5vw,21px);max-width:350px;padding:16px 20px}
+.aski{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--b,66px),1fr));align-content:center;gap:6px;overflow:hidden}
+.aski img{width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply;opacity:0;transform:translateY(-22px) rotate(var(--r));transition:opacity .3s,transform .5s cubic-bezier(.2,1.3,.4,1)}
+.aski img.on{opacity:1;transform:none}
+.bul .aski img.on{opacity:.13}.bul .aski img.sec{opacity:1;transform:scale(1.22)}
+#sorun .son{position:absolute;right:var(--kenar);bottom:32px;max-width:430px;background:var(--mercan);color:#fff;padding:22px 26px;font-size:clamp(22px,2vw,28px);line-height:1.18;letter-spacing:-.02em;font-weight:500;border-radius:6px;transform:translateY(160%);transition:transform .55s cubic-bezier(.2,.9,.3,1)}
+.bul .son{transform:none!important}
+
+#egitim{height:560vh;background:#fff}
+#egitim .yap{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);padding:96px var(--kenar) 24px;gap:4vw}
+#egitim .sol{display:grid;grid-template-rows:auto 1fr;gap:20px}
+#egitim h2{font-size:clamp(34px,4.5vw,70px)}
+.adim{display:grid;align-items:center;padding-bottom:6vh}.adim h3{font-size:clamp(26px,2.9vw,44px)}.adim p{font-size:clamp(17px,1.4vw,21px)}
+.adim>div{grid-area:1/1;display:grid;gap:14px;max-width:470px;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .3s,transform .4s,visibility .3s}
+.adim>div.on{opacity:1;visibility:visible;transform:none}
+.orn{border:1.5px dashed #000;border-radius:6px;padding:14px 16px;font-size:16.5px;line-height:1.4;display:grid;gap:4px}
+.orn b{font-weight:600}
+.tn{display:flex;gap:6px}.tn i{font-style:normal;padding:7px 14px;border-radius:5px;background:var(--tebesir)}.tn i:first-child{background:#000;color:#fff}
+#kalip{width:100%;height:100%;overflow:visible}
+.parca .k{transition:fill .5s}
+.parca .d{transition:stroke .5s}
+
+#an{height:430vh;background:var(--gok)}
+#an .yap{padding-top:104px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#an h2{padding-inline:var(--kenar)}
+.ray{position:relative;display:flex;width:max-content;will-change:transform;margin-top:3vh;min-height:0}
+.ray::before{content:"";position:absolute;left:0;right:0;top:20px;height:7px;background:#000}
+.dur{width:min(66vw,800px);padding:20px 0 24px var(--kenar);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px;min-height:0}
+.dur:last-child{width:100vw}
+.kan{display:flex;gap:10px;min-height:0;height:100%;overflow:visible}
+.kan svg{height:100%;width:auto;max-width:48%;transform-origin:50% 0;overflow:visible;transform:rotate(var(--sal,0deg))}
+.kan svg:only-child{max-width:92%}
+.dur .yz{display:grid;gap:10px;max-width:460px;min-height:150px;align-content:start;padding-right:12px}
+.dur .bal.a{background:#fff}
+#an .not{position:absolute;right:var(--kenar);top:112px;max-width:270px;font-size:15px}
+
+#olcum{height:300vh;background:var(--mercan)}
+#olcum .yap{padding:104px var(--kenar) 40px;display:grid;grid-template-rows:auto 1fr;gap:28px}
+#olcum .ust{display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;align-items:end}
+#olcum h2{color:#fff}
+#olcum .ust p{font-size:clamp(18px,1.4vw,21px);max-width:44ch}
+.bez{align-self:center;display:grid;gap:14px;position:relative}
+#olcum .yap>div:last-child{align-self:center}
+.top{height:clamp(58px,15vh,140px);display:flex;align-items:center;padding-inline:20px;font-weight:500;font-size:clamp(16px,1.5vw,21px);line-height:1.15;border-radius:0 4px 4px 0;transform-origin:0 50%;margin-left:calc(var(--kenar)*-1);padding-left:var(--kenar)}
+.top.a{background:#000;color:#fff}.top.b{background:var(--gok)}
+.mez{height:64px;margin-left:calc(var(--kenar)*-1);background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 60px) 0 0/100% 30px no-repeat,repeating-linear-gradient(90deg,#000 0 1.5px,transparent 1.5px 12px) 0 0/100% 16px no-repeat,#fff;border-right:14px solid #000;width:0}
+.fark{position:absolute;top:0;bottom:78px;border-inline:3px dashed #fff;display:grid;place-items:end center;opacity:0;transition:opacity .4s;color:#fff}
+.fark b{font-weight:500;font-size:clamp(15px,1.5vw,21px);line-height:1.15;text-align:center;padding:0 6px 14px}
+.olc .fark{opacity:1}
+#olcum small{font-size:15px}
+
+.bolum{padding:clamp(80px,11vw,170px) var(--kenar)}
+#kurulum ol{list-style:none;padding:0;margin-top:clamp(48px,6vw,96px);display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+#kurulum ol::before{content:"";position:absolute;left:0;right:0;top:15px;border-top:3px dashed var(--mercan)}
+#kurulum li{padding:56px 32px 0 0;position:relative;display:grid;gap:12px;align-content:start}
+#kurulum li::before{content:"";position:absolute;top:4px;left:0;width:26px;height:26px;background:var(--mercan)}
+#kurulum li p{max-width:34ch}
+.drm{font-size:15px;color:var(--gri)}
+
+#guven{background:var(--indigo);color:#fff;display:grid;grid-template-columns:1fr minmax(0,470px);gap:6vw;align-items:center;padding-block:clamp(72px,9vw,130px)}
+#guven .alt{margin-top:26px;max-width:42ch;font-size:clamp(18px,1.4vw,21px)}
+.etk{background:#fff;color:#000;padding:20px 30px 34px;border-radius:3px;box-shadow:14px 16px 0 #263d63;position:relative}
+.etk::before{content:"";display:block;border-top:3px dashed var(--mercan);margin:0 -14px 22px}
+.etk svg.lg{height:26px;fill:var(--mercan);display:block;margin-bottom:12px}
+.etk ul{list-style:none;padding:0}
+.etk li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;padding:13px 0;border-top:1px solid #cfd3d6;font-size:17px;line-height:1.3}
+.etk li svg{width:44px;height:38px;fill:none;stroke:#000;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+
+
+#sss{background:var(--tebesir);display:grid;grid-template-columns:.8fr 1fr;gap:5vw}
+details{border-bottom:1.5px solid #000}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;align-items:center;padding:20px 0;font-size:clamp(19px,1.6vw,23px);font-weight:500;letter-spacing:-.015em;line-height:1.25}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:13px;height:13px;flex:none;border:2.5px solid #000;transition:.25s}
+details[open] summary::after{background:var(--mercan);border-color:var(--mercan);transform:rotate(45deg)}
+details p{padding:0 40px 24px 0;max-width:60ch}
+
+#demo{background:var(--mercan);display:grid;grid-template-columns:1fr minmax(0,460px);gap:6vw;align-items:start;padding-bottom:clamp(56px,7vw,100px)}
+#demo h2{color:#fff}#demo .p{margin-top:24px;max-width:36ch;font-size:clamp(18px,1.5vw,22px)}
+form{background:#fff;border-radius:18px;padding:26px;display:grid;gap:16px}
+form label{display:grid;gap:6px;font-size:16px;font-weight:500}
+form input{font-family:inherit;font-size:17px;min-height:50px;border:1.5px solid #000;border-radius:6px;padding:0 14px;width:100%;background:#fff;color:#000}
+form .dug{justify-content:center}
+form output{font-size:16px;line-height:1.4}form output:empty{display:none}
+footer{background:var(--mercan);overflow:hidden;margin-top:-1px}
+footer .lg{display:block;width:calc(100% - var(--kenar)*2);margin:0 auto;fill:#fff}
+footer div{display:flex;flex-wrap:wrap;gap:6px 28px;padding:28px var(--kenar);font-size:16px}
+footer div span:first-child{margin-right:auto}
+
+/* açılış perdesi: dikiş boydan boya geçer, kumaş ikiye açılır */
+#perde{position:fixed;inset:0;z-index:100;display:none;pointer-events:none}
+.perde #perde{display:block}
+#perde i{position:absolute;left:0;right:0;height:50.2%;background:var(--mercan)}
+#perde i:first-child{top:0;animation:yuk .75s .95s cubic-bezier(.75,0,.2,1) both}#perde i:nth-child(2){bottom:0;animation:asa .75s .95s cubic-bezier(.75,0,.2,1) both}
+#perde b{position:absolute;top:calc(50% - 2px);left:0;width:100%;height:4px;background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 36px);animation:dikis .8s cubic-bezier(.5,0,.3,1) both,sol .15s .9s both}
+#perde b::after{content:"";position:absolute;right:-6px;top:-5px;width:14px;height:14px;background:#fff}
+@keyframes yuk{to{transform:translateY(-101%)}}@keyframes asa{to{transform:translateY(101%)}}@keyframes dikis{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}@keyframes sol{to{opacity:0}}
+
+/* fareyi izleyen kalıp kâğıdı */
+.izg{position:relative;isolation:isolate}
+.izg::before,.izg::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;--c:#0000000d;background:linear-gradient(var(--c) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--c) 1px,transparent 1px) 0 0/44px 44px}
+.izg::after{--c:var(--mercan);opacity:.75;-webkit-mask:radial-gradient(190px at var(--mx,-400px) var(--my,-400px),#000,transparent);mask:radial-gradient(190px at var(--mx,-400px) var(--my,-400px),#000,transparent)}
+
+/* dönen ilk kelime */
+h1 .sat{display:block}
+.don{display:inline-grid;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+.don span{grid-area:1/1;transform:translateY(115%);transition:transform .7s cubic-bezier(.7,0,.15,1)}
+.don .on{transform:none}.don .cik{transform:translateY(-115%)}
+
+/* canlı mağaza */
+#canli{background:var(--tebesir);padding:clamp(72px,8vw,120px) var(--kenar) clamp(80px,8vw,130px)}
+#canli .bas{display:flex;justify-content:space-between;align-items:end;gap:20px 5vw;flex-wrap:wrap;margin-bottom:clamp(28px,3vw,46px)}
+#canli .bas p{max-width:40ch;font-size:clamp(18px,1.4vw,21px)}
+.mag{border-radius:20px;overflow:hidden;background:#fff;border:2px solid #000;transform-origin:50% 0;will-change:transform}
+.egit{background:#000;color:#fff;display:flex;align-items:center;gap:8px 26px;padding:10px 20px;flex-wrap:wrap}
+.egit strong{font-weight:500;font-size:17px}
+.egit .ton{display:flex;gap:2px}.egit .ton span{padding:0 16px}
+.egit .ana{padding:0;gap:12px}.egit .ana:nth-of-type(1){margin-left:auto}
+.mgv{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:min(720px,82svh)}
+.vit{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vit>header{all:unset;display:flex;align-items:center;gap:18px;padding:16px 24px;border-bottom:1.5px solid #000}
+.vit>header b{font-weight:500;font-size:26px;letter-spacing:-.04em}.vit>header small{font-size:15px;color:var(--gri)}
+.sep{margin-left:auto;font-size:16px;font-weight:500;display:flex;gap:8px;align-items:center}
+.sep i{font-style:normal;min-width:26px;height:26px;display:grid;place-items:center;background:var(--mercan);color:#000;border-radius:4px;font-size:15px}
+.sep i.zip{animation:zip .5s}@keyframes zip{40%{transform:scale(1.5) rotate(-8deg)}}
+.raf{overflow-y:auto;padding:20px 24px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 14px;align-content:start;scrollbar-width:thin}
+.uk{position:relative;display:grid;gap:8px;align-content:start;font-size:15px;line-height:1.25;transition:opacity .4s}
+.uk .g{background:#f3f1ee;border-radius:6px;overflow:hidden;aspect-ratio:3/4;position:relative}
+.uk img{width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:multiply;transition:transform .5s}
+.uk:hover img{transform:scale(1.05)}
+.uk button{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border:0;border-radius:6px;background:#000;color:#fff;font:500 24px/1 "Host Grotesk",Arial;cursor:pointer}
+.uk button.ok{background:var(--mercan);color:#000}
+.uk b{font-weight:600;display:block}
+.uk em{position:absolute;left:8px;top:8px;z-index:1;font-style:normal;font-size:14px;font-weight:500;background:var(--mercan);color:#000;padding:4px 9px;border-radius:4px}
+.raf.sec .uk:not(.o){opacity:.28}
+.sbt{border-left:1.5px solid #000;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#fff}
+.sbt .ad{padding:14px 18px;border-bottom:1.5px solid #000;display:flex;align-items:center;gap:12px;font-weight:500;line-height:1.2}
+.sbt .ad::before{content:"";width:14px;height:14px;background:var(--mercan);flex:none}
+.sbt .ad small{display:block;font-weight:400;font-size:14px;color:var(--gri)}
+.sbt .ad button{margin-left:auto;background:none;border:0;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
+.akis{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:16.5px;line-height:1.4;scrollbar-width:thin}
+.akis>*{animation:gel .35s cubic-bezier(.2,.9,.3,1) both}@keyframes gel{from{opacity:0;transform:translateY(14px)}}
+.akis .kul{font-size:14px;align-self:start}
+.akis .ur{margin:0}.akis .ur div{grid-template-columns:52px 1fr}.ur img{width:52px;height:68px;object-fit:cover;border-radius:4px;mix-blend-mode:multiply}
+.yaz{display:flex!important;gap:5px;padding:16px!important}.yaz i{width:8px;height:8px;background:#000;animation:zipla 1s infinite}.yaz i:nth-child(2){animation-delay:.15s}.yaz i:nth-child(3){animation-delay:.3s}@keyframes zipla{30%{transform:translateY(-6px)}60%{transform:none}}
+.cip{display:flex;gap:8px;overflow-x:auto;padding:0 18px 12px;scrollbar-width:none}
+.cip button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid #000;border-radius:6px;background:#fff;font:inherit;font-size:15px;cursor:pointer;color:#000}
+.cip button:hover{background:var(--tebesir)}
+.sor{all:unset;display:flex;gap:8px;padding:12px 18px 18px;border-top:1.5px solid #000}
+.sor input,.kendi input{flex:1;min-height:50px;border:1.5px solid #000;border-radius:6px;padding:0 14px;font-family:inherit;font-size:16px;background:#fff;color:#000}
+.sor .dug,.kendi .dug{min-height:50px;padding:0 16px 0 18px}
+.kendi{all:unset;position:relative;display:flex;gap:8px;background:#fff;border-radius:18px;padding:12px}
+.dene{gap:10px}.masa .sohbet{min-height:336px}
+.masa .ur img{width:44px;height:56px}
+
+/* iplik */
+#nedir{height:260vh;background:#fff}
+#nedir .yap{display:grid;place-items:center;padding:72px var(--kenar) 0}
+#nedir p{position:relative;font-size:clamp(34px,5.3vw,86px);line-height:1.06;letter-spacing:-.035em;font-weight:500;max-width:15em;text-wrap:balance}
+#nedir p span{opacity:.13;transition:opacity .25s}#nedir p .on{opacity:1}
+#iplik{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* üst üste binen kartlar */
+#panel{background:var(--tebesir);padding:clamp(80px,10vw,150px) var(--kenar)}
+#panel h2{max-width:14ch;margin-bottom:clamp(40px,5vw,80px)}
+.kart{position:sticky;top:calc(96px + var(--i)*16px);display:grid;grid-template-columns:1fr 1.15fr;min-height:min(520px,70svh);border-radius:22px;overflow:hidden;background:#fff;margin-bottom:56px;transform-origin:50% 0;border:2px solid #000}
+.kart>div{padding:clamp(24px,3vw,46px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.kart h3{font-size:clamp(28px,3.2vw,50px);max-width:11ch}.kart p{max-width:36ch;font-size:clamp(17px,1.3vw,20px)}
+.kart .re{background:var(--z);border-left:2px solid #000;justify-content:center;align-items:center}
+.mk{width:min(100%,430px);background:#fff;border-radius:14px;padding:18px;display:grid;gap:10px;font-size:16px;line-height:1.35;color:#000}
+.mk .sat{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1.5px dashed #000;padding-top:10px}
+.mk .sat b{font-weight:500}.mk .tk{flex:none;font-size:15px;font-weight:500;padding:8px 12px;border-radius:5px;background:#000;color:#fff}
+.mk .rnk{display:flex;gap:4px}.mk .rnk button{width:44px;height:44px;border:0;background:none;padding:6px;cursor:pointer;border-radius:8px}.mk .rnk button::before{content:"";display:block;width:100%;height:100%;border-radius:5px;background:var(--r)}.mk .rnk [aria-pressed=true]{outline:2.5px solid #000}
+.mk .ses{background:var(--v,#db4b2c);color:#fff;border-radius:14px 14px 14px 3px;padding:14px 16px;transition:background .3s}
+
+/* fiyat: askı etiketi */
+#fiyat{background:#fff;text-align:center}
+#fiyat h2{max-width:14ch;margin-inline:auto}
+.sec2{display:flex;justify-content:center;align-items:center;gap:20px;margin:clamp(30px,4vw,56px) 0 clamp(64px,7vw,100px)}
+.sec2 button{background:none;border:0;font:inherit;font-size:clamp(22px,2.4vw,36px);font-weight:500;letter-spacing:-.03em;cursor:pointer;color:#000;opacity:.4;min-height:44px;transition:opacity .25s}
+.sec2 button.on{opacity:1}
+.sec2 [role=switch]{width:84px;height:44px;border:2px solid #000;border-radius:8px;position:relative;opacity:1;flex:none}
+.sec2 [role=switch]::before{content:"";position:absolute;left:5px;top:5px;width:30px;height:30px;background:var(--mercan);border-radius:4px;transition:transform .5s cubic-bezier(.5,1.6,.4,1)}
+.sec2 [aria-checked=true]::before{transform:translateX(40px) rotate(90deg)}
+.fk{display:grid;grid-template-columns:1fr 1fr;max-width:1100px;margin:auto;text-align:left;gap:8px}
+.etiket{position:relative;transform-origin:50% -30px}
+.etiket.sal{animation:sal 1.3s cubic-bezier(.3,.6,.4,1)}@keyframes sal{15%{transform:rotate(4deg)}38%{transform:rotate(-2.8deg)}60%{transform:rotate(1.6deg)}80%{transform:rotate(-.7deg)}}
+.etiket>svg{position:absolute;left:50%;top:-86px;width:120px;height:130px;margin-left:-60px;overflow:visible;z-index:1;pointer-events:none}
+.etiket>div{background:var(--mercan);height:100%;min-height:500px;padding:92px clamp(22px,3vw,40px) clamp(22px,3vw,36px);display:flex;flex-direction:column;justify-content:space-between;clip-path:polygon(60px 0,calc(100% - 60px) 0,100% 60px,100% 100%,0 100%,0 60px)}
+.tut{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.tut .ra{display:flex;font-size:clamp(72px,8.2vw,120px);line-height:1;letter-spacing:-.06em;font-weight:500}
+.tut .ra>span{height:1em;overflow:hidden;display:block}.tut .ra i{display:block;font-style:normal;transition:transform 1s cubic-bezier(.6,0,.1,1);transition-delay:calc(var(--n)*60ms)}
+.tut small{font-size:22px;font-weight:500;padding-bottom:.5em}
+.dhl{background:#fff;border:2px solid #000;border-radius:0 0 6px 6px;padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:40px;margin-top:0}
+.dhl ul{list-style:none;padding:0}.dhl li{display:grid;grid-template-columns:10px 1fr auto;gap:16px;align-items:baseline;padding:15px 0;border-top:1px solid #bbb;font-size:18px;line-height:1.3}
+.dhl li::before{content:"";width:10px;height:10px;background:#000;transform:translateY(-1px)}.dhl li small{font-size:14.5px;color:var(--gri)}
+.fk .dug{grid-column:1/-1;justify-content:center;min-height:76px;font-size:clamp(19px,1.8vw,25px)}
+.fk .dug::after{width:12px;height:12px}
+#fiyat .drm{margin-top:20px}
+
+@media(max-width:1240px){.egit strong{display:none}.egit{gap:8px 18px}.egit .ton span{padding:0 11px}.egit .ana{font-size:15px}}
+@media(max-width:900px){
+ .egit strong{display:block}.egit .ana{font-size:inherit}
+ .mgv{display:flex;flex-direction:column;height:auto}.vit{grid-template-rows:auto auto}
+ .raf{display:flex;overflow:auto hidden;padding:16px;gap:12px}.uk{flex:0 0 140px}
+ .sbt{border-left:0;border-top:1.5px solid #000;grid-template-rows:auto 380px auto auto}
+ .egit{padding:12px 16px;gap:4px 16px}.egit>*{width:100%}.egit .ton span{padding:0 6px}.egit .ton{display:grid}.egit .ana:nth-of-type(1){margin-left:0}
+ .kart{grid-template-columns:minmax(0,1fr);min-height:0;top:calc(84px + var(--i)*10px)}.kart .re{border-left:0;border-top:2px solid #000;min-height:290px}.kart>div{gap:14px}
+ .sec2{margin-bottom:112px}.fk{grid-template-columns:minmax(0,1fr)}.etiket>div{min-height:380px}.dhl{border-radius:6px}
+}
+@media(max-width:900px){
+ header nav{display:none}header .dug{margin-left:auto}
+ .ilk{grid-template-columns:minmax(0,1fr)}
+ .ilk .soz{padding-right:var(--kenar);gap:24px}
+ .masa{padding-block:44px}
+ #sorun .yap{padding-top:92px;gap:14px}
+ #sorun .ust{flex-direction:column;align-items:stretch;gap:16px}#sorun .bal{align-self:end;font-size:16.5px;padding:12px 16px}
+ #sorun .son{left:var(--kenar);bottom:20px}
+ .aski{--b:44px;gap:3px;margin-bottom:84px}
+ #egitim .yap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;padding-top:88px;gap:8px}
+ #egitim .sol{display:contents}#egitim .cizim{grid-row:2;min-height:0}.adim{grid-row:3;padding-bottom:0;min-height:212px;align-items:start}
+ .adim>div{gap:10px;font-size:17px}
+ #an .yap{padding-top:92px}#an .not{position:static;max-width:none;padding:12px var(--kenar) 0;grid-row:2}#an .yap{grid-template-rows:auto auto minmax(0,1fr)}
+ .dur{width:84vw}
+ #olcum .yap{padding-top:92px}#olcum .ust,#guven,#sss,#demo{grid-template-columns:minmax(0,1fr)}
+ #kurulum ol{grid-template-columns:1fr;gap:34px}
+ #kurulum ol::before{left:12px;right:auto;top:8px;bottom:60px;border:0;border-left:3px dashed var(--mercan)}
+ #kurulum li{padding:0 0 0 52px}#kurulum li::before{top:2px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+.rm .sahne{height:auto!important}.rm .yap{position:static;height:auto;min-height:100svh}
+.rm #egitim .adim>div{grid-area:auto;opacity:1;visibility:visible;transform:none;margin-bottom:22px}
+.rm #an .yap{overflow-x:auto}.rm .dur{height:560px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 600 160"><path d="M 54.26 33.11 C 56.85 33.11 59.16 33.42 61.18 34.04 C 63.21 34.66 64.24 35.02 64.24 35.13 L 64.24 63.34 L 53.42 63.34 C 46.42 63.34 41.37 65.15 38.28 68.77 C 35.18 72.36 33.63 77.71 33.63 84.80 L 33.63 124.52 L 0.00 124.52 L 0.00 35.31 L 27.55 35.31 L 29.74 48.83 C 31.77 43.64 34.99 39.73 39.37 37.09 C 43.77 34.44 48.73 33.11 54.26 33.11 Z M 54.26 33.11 M 110.19 33.29 C 126.51 33.29 138.98 37.12 147.60 44.77 C 156.21 52.42 160.52 64.14 160.52 79.90 L 160.52 85.67 L 93.63 85.67 C 93.63 92.09 95.06 96.94 97.93 100.21 C 100.79 103.46 105.33 105.08 111.54 105.08 C 117.15 105.08 121.29 103.90 123.95 101.53 C 126.60 99.17 127.93 96.02 127.93 92.07 L 160.52 92.07 C 160.52 102.90 156.40 111.35 148.17 117.43 C 139.96 123.50 127.97 126.54 112.21 126.54 C 95.65 126.54 82.80 122.69 73.67 114.97 C 64.55 107.27 60.00 95.58 60.00 79.90 C 60.00 64.60 64.44 53.00 73.32 45.11 C 82.22 37.23 94.51 33.29 110.19 33.29 Z M 111.54 54.75 C 100.94 54.75 95.02 59.76 93.77 69.77 L 126.57 69.77 C 126.57 65.16 125.24 61.51 122.59 58.81 C 119.95 56.10 116.27 54.75 111.54 54.75 Z M 111.54 54.75 M 211.90 33.29 C 228.23 33.29 240.70 37.12 249.31 44.77 C 257.92 52.42 262.23 64.14 262.23 79.90 L 262.23 85.67 L 195.34 85.67 C 195.34 92.09 196.77 96.94 199.64 100.21 C 202.51 103.46 207.04 105.08 213.26 105.08 C 218.87 105.08 223.01 103.90 225.66 101.53 C 228.31 99.17 229.64 96.02 229.64 92.07 L 262.23 92.07 C 262.23 102.90 258.12 111.35 249.89 117.43 C 241.68 123.50 229.68 126.54 213.92 126.54 C 197.36 126.54 184.51 122.69 175.38 114.97 C 166.27 107.27 161.71 95.58 161.71 79.90 C 161.71 64.60 166.15 53.00 175.04 45.11 C 183.94 37.23 196.22 33.29 211.90 33.29 Z M 213.26 54.75 C 202.66 54.75 196.74 59.76 195.49 69.77 L 228.29 69.77 C 228.29 65.16 226.96 61.51 224.30 58.81 C 221.67 56.10 217.99 54.75 213.26 54.75 Z M 213.26 54.75 M 332.36 124.52 L 329.48 111.86 C 322.96 121.65 313.50 126.54 301.10 126.54 C 289.04 126.54 279.74 122.60 273.21 114.71 C 266.69 106.83 263.43 95.18 263.43 79.75 C 263.43 64.43 266.69 52.86 273.21 45.03 C 279.74 37.20 289.04 33.29 301.10 33.29 C 311.34 33.29 319.68 36.72 326.11 43.58 L 326.11 2.02 L 359.74 2.02 L 359.74 124.52 Z M 311.57 58.12 C 301.89 58.12 297.06 63.92 297.06 75.51 L 297.06 84.49 C 297.06 95.97 301.89 101.71 311.57 101.71 C 316.53 101.71 320.25 99.97 322.73 96.48 C 325.21 92.99 326.45 88.42 326.45 82.78 L 326.45 77.22 C 326.45 71.58 325.21 67.00 322.73 63.46 C 320.25 59.90 316.53 58.12 311.57 58.12 Z M 311.57 58.12 M 370.36 24.84 L 370.36 2.02 L 403.99 2.02 L 403.99 24.84 Z M 370.36 124.52 L 370.36 35.31 L 403.99 35.31 L 403.99 124.52 Z M 370.36 124.52 M 450.80 0.00 C 453.28 0.00 456.38 0.31 460.09 0.92 C 463.80 1.54 466.79 2.24 469.06 3.03 L 469.06 22.79 L 461.27 22.79 C 457.68 22.79 455.20 23.47 453.83 24.84 C 452.48 26.18 451.81 28.49 451.81 31.76 L 451.81 35.31 L 469.06 35.31 L 469.06 58.12 L 451.81 58.12 L 451.81 124.52 L 418.18 124.52 L 418.18 58.12 L 405.69 58.12 L 405.69 35.31 L 418.18 35.31 L 418.18 31.58 C 418.18 20.10 420.99 11.97 426.63 7.18 C 432.26 2.39 440.32 0.00 450.80 0.00 Z M 450.80 0.00 M 530.56 121.81 C 525.94 134.33 520.27 143.82 513.57 150.28 C 506.87 156.76 497.50 160.00 485.44 160.00 C 478.12 160.00 471.63 158.99 466.00 156.97 L 466.00 136.87 L 479.53 136.87 C 487.97 136.87 492.98 132.75 494.56 124.52 L 459.08 35.31 L 495.25 35.31 L 512.30 94.61 L 513.48 94.61 L 529.20 35.31 L 562.31 35.31 Z M 530.56 121.81 M 561.63 124.52 L 561.63 90.89 L 597.45 90.89 L 597.45 124.52 Z M 561.63 124.52"/></symbol></svg>
+<div id="perde" aria-hidden="true"><i></i><i></i><b></b></div><script>try{if(!sessionStorage.perde&&!matchMedia("(prefers-reduced-motion:reduce)").matches){sessionStorage.perde=1;document.documentElement.classList.add("perde");setTimeout(()=>document.documentElement.classList.remove("perde"),1900)}}catch{}</script>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header>
+ <a href="#icerik" aria-label="Reedify ana sayfa"><svg viewBox="0 0 600 160" width="112" height="30"><use href="#lg"/></svg></a>
+ <nav aria-label="Ana menü"><a href="#canli">Canlı dene</a><a href="#egitim">Nasıl çalışır</a><a href="#olcum">Ölçüm</a><a href="#fiyat">Fiyat</a><a href="#guven">Güven</a></nav>
+ <a class="dug" href="#demo">Demo ayarla</a>
+</header>
+<main id="icerik">
+<section class="ilk">
+ <div class="soz"><h1 aria-label="Markana göre çalışan alışveriş asistanı"><span class="sat" aria-hidden="true"><span class="don"><span class="on">Markana</span><span>Tonuna</span><span>Kuralına</span><span>Stokuna</span></span></span><span class="sat" aria-hidden="true">göre çalışan</span><span class="sat" aria-hidden="true">alışveriş asistanı</span></h1>
+  <div class="alt"><p>Shopify moda mağazan için. Senin tonunla konuşur, kurallarına uyar, stoktaki ürünü önerir.</p>
+  <div class="cta"><a class="dug" href="#demo">Demo ayarla</a><a class="link" href="#canli" id="odak">Mağazada canlı dene</a></div></div></div>
+ <div class="masa or" id="dene"><svg id="masa" viewBox="0 0 700 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="dene">
+   <div class="sohbet"><small>Örnek mağaza, hazır cevaplar</small><div class="bal m" id="soru"></div><div class="bal a" id="cevap" aria-live="polite"></div><div class="ur" id="urun"></div><div class="kul" id="kul"></div></div>
+   <div class="ayar"><fieldset class="ton" aria-label="Konuşma tonu"><label><input type="radio" name="ton" value="samimi" checked><span>Samimi</span></label><label><input type="radio" name="ton" value="sade"><span>Sade</span></label><label><input type="radio" name="ton" value="resmi"><span>Resmî</span></label></fieldset>
+   <label class="ana">Kabanları öne çıkar<input type="checkbox" id="one"></label><label class="ana">Kombin öner<input type="checkbox" id="kombin" checked></label></div>
+   <form class="kendi" id="kendi"><input id="kendi-s" aria-label="Kendi sorunu yaz" placeholder="Kendi sorunu yaz" maxlength="200" autocomplete="off"><button class="dug">Sor</button></form>
+  </div></div>
+</section>
+
+<section class="izg" id="canli"><div class="bas"><h2>Mağazaya gir, asistanı dene</h2><p>99 ürünlü örnek Shopify mağazamız Saara. Kuralı sen koy, soruyu sen yaz, asistanın nasıl değiştiğini gör.</p></div>
+ <div class="mag"><div class="egit"><strong>Asistanı sen eğit</strong><fieldset class="ton" aria-label="Mağaza asistanının tonu"><label><input type="radio" name="mton" value="samimi" checked><span>Samimi</span></label><label><input type="radio" name="mton" value="sade"><span>Sade</span></label><label><input type="radio" name="mton" value="resmi"><span>Resmî</span></label></fieldset>
+  <label class="ana">Kabanları öne çıkar<input type="checkbox" id="m-one"></label><label class="ana">Jean önerme<input type="checkbox" id="m-gizle"></label><label class="ana">Kombin öner<input type="checkbox" id="m-kombin" checked></label></div>
+ <div class="mgv"><div class="vit"><header><b>Saara</b><small id="adet"></small><span class="sep" aria-live="polite">Sepet <i id="sepet">0</i></span></header><div class="raf" tabindex="0" aria-label="Ürünler"></div></div>
+  <div class="sbt"><div class="ad"><span>Saara Stil Asistanı<small id="kip">Bağlanıyor</small></span><button type="button" id="sifir">Baştan başla</button></div><div class="akis" aria-live="polite" tabindex="0" aria-label="Sohbet"></div><div class="cip"></div><form class="sor" id="sor"><input id="sor-s" aria-label="Asistana sor" placeholder="Ne arıyorsun?" maxlength="200" autocomplete="off"><button class="dug">Sor</button></form></div></div></div>
+</section>
+
+<section class="sahne izg" id="nedir"><div class="yap"><svg id="iplik" aria-hidden="true"><path fill="none" stroke="#db4b2c" stroke-width="5" stroke-linecap="round"/><g><path d="M-6 0L40-5Q54-6 58 0 54 6 40 5Z" fill="#000"/><path d="M4 0H16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></svg><p>Reedify, moda mağazanın alışveriş asistanıdır. Müşterinin ne aradığını anlar, doğru ürünü gösterir ve senin markan gibi konuşur.</p></div></section>
+
+<section class="sahne izg" id="sorun"><div class="yap"><div class="ust"><h2>Mağazanda ürün çok, yol gösteren yok</h2><p class="bal m">Ofise de akşam yemeğine de giyebileceğim bir şey var mı?</p></div>
+ <div class="aski" aria-hidden="true"></div><p class="son">99 üründen üçü. Soruyu anlayan biri olunca liste kısalır.</p></div></section>
+
+<section class="sahne" id="egitim"><div class="yap"><div class="sol"><h2>Bir kez anlat, her sohbette uysun</h2>
+ <div class="adim">
+  <div><h3>Tonunu seç</h3><p>Asistan markan nasıl konuşuyorsa öyle konuşur. Kullanmadığın kelimeleri yaz, onları hiç söylemez.</p><div class="orn"><span class="tn"><i>Samimi</i><i>Sade</i><i>Resmî</i></span></div></div>
+  <div><h3>Kuralını koy</h3><p>Öne çıkacak, gizlenecek ya da birlikte önerilmeyecek ürünleri sen belirlersin.</p><div class="orn"><b>Öne çıkar</b><span>Kaban, 28 Şubat’a kadar</span></div></div>
+  <div><h3>Cevaplarını ver</h3><p>Kargo, iade, ödeme. Bu konularda yalnızca senin yazdığını söyler.</p><div class="orn"><b>İade süresi kaç gün?</b><span>Teslimden sonra 14 gün içinde iade edebilirsin.</span></div></div>
+  <div><h3>Ürün notunu düş</h3><p>Mağaza çalışanının bildiği küçük ayrıntıyı asistan da bilsin.</p><div class="orn"><b>Kaşe Kaban</b><span>Kalıbı geniş, iki beden arasında kalana küçüğünü öner.</span></div></div>
+  <div><h3>Adını sen koyarsın</h3><p>Asistan kendi verdiğin adla konuşur. Müşterin Reedify’ı değil, markanı görür.</p></div>
+ </div></div><div class="cizim"><svg id="kalip" viewBox="0 0 700 760" role="img" aria-label="Kalıp parçaları birleşerek bir kabana dönüşüyor"></svg></div></div></section>
+
+<section id="panel"><h2>Kontrol panelde, yani sende</h2>
+ <article class="kart" style="--i:0;--z:var(--mercan)"><div><h3>Yazdığını kurala çevirir</h3><p>Aklındakini düz yazıyla anlat. Reedify maddelere ayırır, sen onaylamadan hiçbiri kaydedilmez.</p></div><div class="re"><div class="mk"><span>“Ocak sonuna kadar kabanları öne çıkar. İade 14 gün.”</span><div class="sat"><b>Öne çıkar: Kaban, 31 Ocak’a kadar</b><span class="tk">Ekle</span></div><div class="sat"><b>İade süresi: 14 gün</b><span class="tk">Ekle</span></div></div></div></article>
+ <article class="kart" style="--i:1;--z:var(--indigo)"><div><h3>Müşteri görmeden denersin</h3><p>Sorunu yaz, cevabı ve hangi kuralın kullanıldığını gör. İçine sinince yayınla.</p></div><div class="re"><div class="mk"><p class="bal m" style="margin:0 0 0 auto">Dışarısı soğuk, ne giysem?</p><p class="bal a">Kaşe Kaban’a bak derim. Camel, 7.499 TL.</p><div class="kul">Kullanılan: <b>Kabanları öne çıkar</b></div></div></div></article>
+ <article class="kart" style="--i:2;--z:var(--camel)"><div><h3>Adı da rengi de senin</h3><p>Asistanın adını, rengini ve ilk cümlesini sen seçersin. Renklere dokun, dene.</p></div><div class="re"><div class="mk" id="gor"><b style="font-weight:600">Markan Stil Asistanı</b><div class="ses">Merhaba, bugün ne arıyorsun?</div><div class="rnk" role="group" aria-label="Asistan rengi"><button type="button" aria-pressed="true" aria-label="Mercan" style="--r:#c23f22"></button><button type="button" aria-pressed="false" aria-label="İndigo" style="--r:#33507f"></button><button type="button" aria-pressed="false" aria-label="Petrol" style="--r:#014851"></button><button type="button" aria-pressed="false" aria-label="Siyah" style="--r:#000"></button><button type="button" aria-pressed="false" aria-label="Bordo" style="--r:#7b2f38"></button></div></div></div></article>
+ <article class="kart" style="--i:3;--z:var(--gok)"><div><h3>Beğenmezsen geri dönersin</h3><p>Her yayın saklanır. Bir değişiklik işe yaramadıysa önceki sürümü geri yüklersin.</p></div><div class="re"><div class="mk"><b style="font-weight:600">Önceki sürümler</b><div class="sat"><span>18 Aralık, 14.20</span><span class="tk">Geri yükle</span></div><div class="sat"><span>11 Aralık, 16.33</span><span class="tk">Geri yükle</span></div><div class="sat"><span>4 Aralık, 10.05</span><span class="tk">Geri yükle</span></div></div></div></article>
+</section>
+
+<section class="sahne" id="an"><div class="yap"><h2>Sorudan sepete tek sohbet</h2><p class="not">Örnek sohbet. Mağaza içindeki sohbet penceresi pilot aşamasında.</p><div class="ray"></div></div></section>
+
+<section class="sahne or" id="olcum"><div class="yap"><div class="ust"><h2>Satışı tahmin etme, ölç</h2><p>Ziyaretçilerin bir bölümü asistanı görür, bir bölümü görmez. İki grubun satışı aynı şekilde ölçülür. Aradaki fark, asistanın katkısıdır.</p></div>
+ <div><div class="bez"><div class="top a">Asistanı görenler</div><div class="top b">Görmeyenler</div><div class="mez" aria-hidden="true"></div><div class="fark"><b>Fark</b></div></div><p style="margin-top:18px"><small>Çizim yöntemi anlatır, bir sonuç değildir. Ölçüm pilot markalarla devreye girecek.</small></p></div></div></section>
+
+<section class="bolum izg" id="kurulum"><h2>Shopify mağazana bağlanır</h2><ol>
+ <li><h3>Bağla</h3><p>Uygulama ürünlerini, fiyatlarını ve stokunu Shopify’dan okur.</p></li>
+ <li><h3>Eğit</h3><p>Tonunu ve kurallarını düz yazıyla anlatırsın. Kod gerekmez.</p></li>
+ <li><h3>Yayınla</h3><p>Önce dene, içine sinince mağazanda aç.</p><p class="drm">Pilot markalarla açılacak</p></li></ol></section>
+
+<section class="bolum izg" id="fiyat"><h2>Tek plan. Hepsi içinde.</h2>
+ <div class="sec2"><button type="button" class="on" data-p="0">Aylık</button><button type="button" role="switch" aria-checked="false" aria-label="Yıllık ödeme"></button><button type="button" data-p="1">Yıllık</button></div>
+ <div class="fk"><div class="etiket"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M60 118C40 80 44 30 60 0M60 118C80 80 78 30 60 0" fill="none" stroke="#000" stroke-width="3"/><circle cx="60" cy="118" r="13" fill="#fff" stroke="#000" stroke-width="3"/></svg><div><h3 id="plan">Aylık plan</h3><div class="tut"><span class="ra" id="rakam"></span><small>/ ay</small></div></div></div>
+ <div class="dhl"><h3>Neler dahil</h3><ul><li>Ton, kural, cevap ve ürün notu eğitimi</li><li>Shopify’dan ürün, fiyat ve stok bağlantısı</li><li>Yayınlamadan önce deneme ve geri dönme</li><li>Mağaza içi sohbet penceresi <small>Pilotta</small></li><li>Asistanlı ve asistansız satış ölçümü <small>Pilotta</small></li></ul></div>
+ <a class="dug" href="#demo">İlk markalardan biri ol, demo ayarla</a></div>
+ <p class="drm" id="fnot"></p></section>
+
+<section class="bolum" id="guven"><div><h2>Sınırları baştan belli</h2><p class="alt">Asistanın değişmeyen dört kuralı var. Bunları hiçbir marka ayarı kapatamaz.</p></div>
+ <div class="etk"><svg class="lg" viewBox="0 0 600 160" aria-hidden="true"><use href="#lg"/></svg><ul>
+ <li><svg viewBox="0 0 44 38"><path d="M4 10l5 22h26l5-22M4 12q6 5 12 0t12 0 12 0"/></svg>Yalnızca mağazandaki ürünleri önerir</li>
+ <li><svg viewBox="0 0 44 38"><path d="M6 5h32v28H6zM6 5l32 28M38 5L6 33"/></svg>“Son 2 ürün kaldı” gibi baskı yapmaz</li>
+ <li><svg viewBox="0 0 44 38"><circle cx="22" cy="19" r="14"/><path d="M12 9l20 20"/></svg>Kart, kimlik ya da şifre istemez</li>
+ <li><svg viewBox="0 0 44 38"><path d="M22 4L40 34H4z"/></svg>Yapay zekâ olduğunu gizlemez</li></ul></div></section>
+
+<section class="bolum" id="sss"><h2>Akla takılanlar</h2><div>
+ <details open><summary>Bugün mağazamda çalışır mı?</summary><p>Ürün bağlantısı ve marka eğitimi paneli çalışıyor. Mağaza içindeki sohbet penceresini pilot markalarla açacağız.</p></details>
+ <details><summary>Stokta olmayan ürünü önerir mi?</summary><p>Stok kuralı açıkken biten ürünler asistana hiç gönderilmez. Gizlediğin ürünler de öyle.</p></details>
+ <details><summary>Kuralıma uymazsa ne olur?</summary><p>Cevap müşteriye gitmeden bir kez daha denetlenir. Yasakladığın kelime ya da gizlediğin ürün geçiyorsa o bölüm çıkarılır.</p></details>
+ <details><summary>Müşterim yapay zekâyla konuştuğunu bilir mi?</summary><p>Evet. Asistan yapay zekâ olduğunu gizlemez, bunu kapatan bir ayar da yok.</p></details>
+ <details><summary>Hangi mağazalar için uygun?</summary><p>Shopify kullanan moda mağazaları için tasarlandı.</p></details>
+ <details><summary>Fiyatı ne kadar?</summary><p>Aylık plan 99 dolar, yıllık plan 999 dolar, KDV dahil. Yıllık ödersen bir yılda 189 dolar daha az ödersin.</p></details></div></section>
+
+<section class="bolum or" id="demo"><div><h2>Kendi ürünlerinle gör</h2><p class="p">Mağaza adresini yaz. Görüşmede asistanı senin ürünlerin ve senin tonunla konuşalım.</p></div>
+ <form id="form"><label>Adın<input id="ad" name="ad" autocomplete="name" required></label><label>İş e-postan<input id="eposta" name="eposta" type="email" autocomplete="email" required></label><label>Mağaza adresin<input id="magaza" name="magaza" placeholder="magazan.com" required></label><button class="dug">Demo ayarla</button><output id="durum"></output></form></section>
+</main>
+<footer><svg class="lg" viewBox="0 0 600 160" role="img" aria-label="reedify"><use href="#lg"/></svg><div><span>© 2026 Reedify AI</span><span>Gizlilik ve kullanım koşulları hazırlanıyor</span></div></footer>
+
+<script>
+{
+const $=(s,k=document)=>k.querySelector(s),$$=(s,k=document)=>[...k.querySelectorAll(s)];
+const kis=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ara=(p,a,b)=>kis((p-a)/(b-a)),yum=t=>1-(1-t)**3;
+const KAT=[["Kaşe Kaban","Kaban",7499,"Camel",53,"kase-kaban"],["Şişme Yelek","Yelek",2999,"Siyah",53,"sisme-yelek"],["Denim Ceket","Ceket",2799,"İndigo",53,"denim-ceket"],["Merinos V Yaka Kazak","Kazak",2299,"Antrasit",53,"merinos-v-yaka-kazak"],["Örgü Hırka","Hırka",2199,"Ekru",53,"orgu-hirka"],["Keten Gömlek","Gömlek",1899,"Beyaz",53,"keten-gomlek"],["Uzun Kollu Basic Tişört","Tişört",899,"Ekru",53,"uzun-kollu-basic-tisort"],["Fermuarlı Polar Sweatshirt","Sweatshirt",1999,"Taş",53,"fermuarli-polar-sweatshirt"],["Oversize Sweatshirt","Sweatshirt",1699,"Gri Melanj",53,"oversize-sweatshirt"],["Kargo Pantolon","Pantolon",2299,"Haki",53,"kargo-pantolon"],["Kadife Pantolon","Pantolon",2399,"Kahve",53,"kadife-pantolon"],["Pileli Midi Etek","Etek",1999,"Siyah",53,"pileli-midi-etek"],["Straight Jean","Jean",2299,"Açık Mavi",53,"straight-jean"],["Yün Atkı","Atkı",999,"Camel",20,"yun-atki"],["Bere","Bere",599,"Antrasit",20,"bere"],["Deri Kemer","Kemer",899,"Siyah",20,"deri-kemer"],["Oversize Yün Karışımlı Ceket","Ceket",5999,"Siyah/Taş",106,"oversize-yun-karisimli-ceket-siyah"],["Yapılandırılmış Trençkot","Trençkot",6499,"Taş/Siyah",106,"yapilandirilmis-trenckot-tas"],["Ağır Gramajlı Hoodie","Hoodie",2499,"Antrasit/Ekru/Siyah",159,"agir-gramajli-hoodie-antrasit"],["Relaxed Fit Pantolon","Pantolon",2199,"Siyah/Taş/Antrasit",159,"relaxed-fit-pantolon-siyah"],["Dökümlü Poplin Gömlek","Gömlek",1799,"Ekru/Siyah",106,"dokumlu-poplin-gomlek-ekru"],["Ribana Triko","Triko",1599,"Ekru/Antrasit/Taş",159,"ribana-triko-ekru"],["Günlük Basic Tişört","Tişört",749,"Siyah/Ekru/Antrasit",159,"gunluk-basic-tisort-siyah"],["Yüksek Bel Geniş Paça Jean","Jean",2499,"Siyah/Antrasit",106,"yuksek-bel-genis-paca-jean-siyah"],["Örme Set Kazak","Kazak",1899,"Ekru/Antrasit",106,"orme-set-kazak-ekru"],["Örme Set Pantolon","Pantolon",1799,"Ekru/Antrasit",106,"orme-set-pantolon-ekru"],["Bisiklet Yaka Sweatshirt","Sweatshirt",1699,"Ekru/Lacivert",106,"bisiklet-yaka-sweatshirt-ekru"],["Kapüşonlu Fermuarlı Hoodie","Hoodie",2399,"Antrasit/Siyah",106,"kapusonlu-fermuarli-hoodie-antrasit"],["Oversize Tişört","Tişört",849,"Siyah/Ekru/Gri Melanj",159,"oversize-tisort-siyah"],["Polo Yaka Tişört","Tişört",999,"Lacivert/Ekru",106,"polo-yaka-tisort-lacivert"],["Henley Yaka Tişört","Tişört",899,"Taş/Antrasit",106,"henley-yaka-tisort-tas"],["Ribana Atlet","Atlet",599,"Siyah/Ekru",106,"ribana-atlet-siyah"],["Oxford Gömlek","Gömlek",1799,"Açık Mavi/Beyaz",106,"oxford-gomlek-acik-mavi"],["Çizgili Poplin Gömlek","Gömlek",1799,"Mavi Çizgili",53,"cizgili-poplin-gomlek-mavi-cizgili"],["Denim Gömlek","Gömlek",1999,"İndigo",53,"denim-gomlek-indigo"],["Flanel Ekose Gömlek","Gömlek",1899,"Bordo/Zeytin",106,"flanel-ekose-gomlek-bordo"],["Oversize Keten Gömlek","Gömlek",2099,"Bej/Ekru",106,"oversize-keten-gomlek-bej"],["Saten Gömlek","Gömlek",1999,"Siyah/Şampanya",106,"saten-gomlek-siyah"],["Kaşmir Karışımlı Balıkçı Kazak","Kazak",2899,"Camel/Antrasit",106,"kasmir-karisimli-balikci-kazak-camel"],["Bisiklet Yaka Triko","Triko",1799,"Lacivert/Ekru/Bordo",159,"bisiklet-yaka-triko-lacivert"],["Kalın Örgü Kazak","Kazak",2499,"Ekru",53,"kalin-orgu-kazak-ekru"],["Yarım Fermuarlı Triko","Triko",1999,"Antrasit/Lacivert",106,"yarim-fermuarli-triko-antrasit"],["Crop Triko","Triko",1499,"Ekru/Siyah",106,"crop-triko-ekru"],["Uzun Hırka","Hırka",2399,"Taş/Antrasit",106,"uzun-hirka-tas"],["Düğmeli Kısa Hırka","Hırka",1899,"Ekru/Bordo",106,"dugmeli-kisa-hirka-ekru"],["Kolsuz Triko Yelek","Yelek",1399,"Ekru/Antrasit",106,"kolsuz-triko-yelek-ekru"],["Fırfırlı Poplin Bluz","Bluz",1599,"Beyaz",53,"firfirli-poplin-bluz-beyaz"],["Kare Yaka Bluz","Bluz",1299,"Siyah/Ekru",106,"kare-yaka-bluz-siyah"],["Uzun Kollu Body","Body",899,"Siyah/Ekru",106,"uzun-kollu-body-siyah"],["Waffle Dokulu Tişört","Tişört",999,"Ekru/Taş",106,"waffle-dokulu-tisort-ekru"],["Yıkamalı Oversize Tişört","Tişört",999,"Antrasit/Zeytin",106,"yikamali-oversize-tisort-antrasit"],["Raglan Kollu Sweatshirt","Sweatshirt",1699,"Gri Melanj/Lacivert",106,"raglan-kollu-sweatshirt-gri-melanj"],["Yarım Fermuarlı Polar Sweatshirt","Sweatshirt",1899,"Ekru/Zeytin",106,"yarim-fermuarli-polar-sweatshirt-ekru"],["Merinos Bisiklet Yaka Kazak","Kazak",2299,"Lacivert/Camel",106,"merinos-bisiklet-yaka-kazak-lacivert"],["Dik Yaka Uzun Kollu Tişört","Tişört",999,"Siyah/Ekru",106,"dik-yaka-uzun-kollu-tisort-siyah"],["Kadife Gömlek","Gömlek",1999,"Kahve/Zeytin",106,"kadife-gomlek-kahve"],["Oversize Çizgili Tişört","Tişört",899,"Ekru-Lacivert Çizgili",53,"oversize-cizgili-tisort-ekru-lacivert-cizgili"],["Pileli Kumaş Pantolon","Pantolon",2299,"Antrasit/Taş/Siyah",159,"pileli-kumas-pantolon-antrasit"],["Geniş Paça Kumaş Pantolon","Pantolon",2399,"Siyah/Ekru",106,"genis-paca-kumas-pantolon-siyah"],["Jogger Eşofman Altı","Eşofman Altı",1499,"Gri Melanj/Siyah",106,"jogger-esofman-alti-gri-melanj"],["Geniş Paça Eşofman Altı","Eşofman Altı",1599,"Antrasit/Ekru",106,"genis-paca-esofman-alti-antrasit"],["Slim Fit Jean","Jean",2199,"Koyu Mavi/Siyah",106,"slim-fit-jean-koyu-mavi"],["Mom Jean","Jean",2299,"Açık Mavi",53,"mom-jean-acik-mavi"],["Baggy Jean","Jean",2399,"Orta Mavi",53,"baggy-jean-orta-mavi"],["Bootcut Jean","Jean",2299,"Siyah",53,"bootcut-jean-siyah"],["Chino Pantolon","Pantolon",1999,"Bej/Lacivert/Zeytin",159,"chino-pantolon-bej"],["Keten Pantolon","Pantolon",2099,"Ekru/Bej",106,"keten-pantolon-ekru"],["Paraşüt Pantolon","Pantolon",1999,"Siyah/Haki",106,"parasut-pantolon-siyah"],["Deri Görünümlü Pantolon","Pantolon",2499,"Siyah",53,"deri-gorunumlu-pantolon-siyah"],["Saten Midi Etek","Etek",1799,"Şampanya/Siyah",106,"saten-midi-etek-sampanya"],["Denim Mini Etek","Etek",1499,"İndigo",53,"denim-mini-etek-indigo"],["Triko Midi Etek","Etek",1899,"Antrasit/Camel",106,"triko-midi-etek-antrasit"],["Kalem Etek","Etek",1599,"Siyah",53,"kalem-etek-siyah"],["Bermuda Şort","Şort",1399,"Bej/Siyah",106,"bermuda-sort-bej"],["Denim Şort","Şort",1299,"Açık Mavi",53,"denim-sort-acik-mavi"],["Ribana Tayt","Tayt",899,"Siyah/Antrasit",106,"ribana-tayt-siyah"],["Kargo Etek","Etek",1799,"Haki/Siyah",106,"kargo-etek-haki"],["Suni Deri Biker Ceket","Ceket",4999,"Siyah",53,"suni-deri-biker-ceket-siyah"],["Bomber Ceket","Ceket",3499,"Siyah/Haki",106,"bomber-ceket-siyah"],["Puffer Mont","Mont",4499,"Siyah/Ekru",106,"puffer-mont-siyah"],["Uzun Şişme Mont","Mont",5499,"Siyah/Taş",106,"uzun-sisme-mont-siyah"],["Oversize Blazer Ceket","Ceket",3999,"Siyah/Antrasit/Camel",159,"oversize-blazer-ceket-siyah"],["Kruvaze Yün Kaban","Kaban",7999,"Lacivert/Antrasit",106,"kruvaze-yun-kaban-lacivert"],["Teddy Ceket","Ceket",3799,"Ekru",53,"teddy-ceket-ekru"],["Overshirt Gömlek Ceket","Ceket",2799,"Kahve/Zeytin",106,"overshirt-gomlek-ceket-kahve"],["Kapitone Ceket","Ceket",3299,"Siyah/Zeytin",106,"kapitone-ceket-siyah"],["Rüzgarlık","Mont",2699,"Siyah/Taş",106,"ruzgarlik-siyah"],["Süet Görünümlü Ceket","Ceket",4299,"Kahve",53,"suet-gorunumlu-ceket-kahve"],["Parka","Mont",5999,"Haki/Siyah",106,"parka-haki"],["Kısa Trençkot","Trençkot",4999,"Bej",53,"kisa-trenckot-bej"],["Kapüşonlu Yağmurluk","Mont",2999,"Haki/Lacivert",106,"kapusonlu-yagmurluk-haki"],["Deri Omuz Çantası","Çanta",2499,"Siyah/Kahve",40,"deri-omuz-cantasi-siyah"],["Kanvas Tote Çanta","Çanta",799,"Ekru",20,"kanvas-tote-canta-ekru"],["Kaşmir Karışımlı Atkı","Atkı",1299,"Antrasit/Camel",40,"kasmir-karisimli-atki-antrasit"],["Deri Eldiven","Eldiven",999,"Siyah",20,"deri-eldiven-siyah"],["Kova Şapka","Şapka",599,"Siyah/Bej",40,"kova-sapka-siyah"],["Beyzbol Şapka","Şapka",549,"Siyah/Lacivert",40,"beyzbol-sapka-siyah"],["Örgü Bere","Bere",549,"Ekru/Bordo",40,"orgu-bere-ekru"],["İpek Eşarp","Eşarp",1199,"Bej",20,"ipek-esarp-bej"]],C={"ANA":{"samimi":{"0":"Harika, sana Merinos V Yaka Kazak’ı öneririm. Antrasit rengi ofiste kolayca eşleşir.","1":"Harika, önce Kaşe Kaban’a bak derim. Camel rengi iş kıyafetinin üstünde çok hoş durur."},"sade":{"0":"Merinos V Yaka Kazak. Antrasit, 2.299 TL.","1":"Kaşe Kaban. Camel, 7.499 TL."},"resmi":{"0":"Size Merinos V Yaka Kazak’ı önerebilirim. Antrasit rengi iş ortamınıza uyum sağlar.","1":"Size öncelikle Kaşe Kaban’ı önerebilirim. Camel rengi iş kıyafetlerinizle uyum sağlar."}},"EK":{"samimi":"Altına Pileli Kumaş Pantolon’u da dene, güzel tamamlar.","sade":"Yanına: Pileli Kumaş Pantolon.","resmi":"Pileli Kumaş Pantolon ile tamamlamanızı öneririm."},"KURAL":{"id":"k1","tur":"one","metin":"Kabanları öne çıkar","eslesen":["Kaban"],"acik":true},"SORU":"İşe giderken giyebileceğim bir üst arıyorum.","URUN":{"kazak":"Merinos V Yaka Kazak","kaban":"Kaşe Kaban","pantolon":"Pileli Kumaş Pantolon"}},KOK="https://cdn.shopify.com/s/files/1/0789/5911/6348/files/";
+const FIYAT={aylik:99,yillik:999}; // dolar
+const MT=(()=>{
+
+
+
+const SINIR = { kural: 40, soru: 100, not: 200, metin: 600, marka: 1500 };
+const BOS = { marka: { kim: '', hedef: '', evet: '', hayir: '' }, ton: 'samimi', stok: true, kombin: true,
+  oz: { renk: true, sepet: true, favori: false, foto: true, hafiza: true, bakti: true, beden: true, popup: true, popYer: 'urun', popSure: '30', popSik: 'ziyaret' },
+  kurallar: [], sorular: [], notlar: [] };
+const POP = { popYer: ['urun', 'koleksiyon', 'hepsi'], popSure: ['15', '30', '60'], popSik: ['ziyaret', 'gun', 'hafta'] };
+
+
+
+const kucuk = s => String(s ?? '').toLocaleLowerCase('tr-TR').trim();
+const kes = (s, n) => String(s ?? '').replace(/[<>]/g, '').trim().slice(0, n);
+const eslesir = (u, anahtar) => [u.ad, u.tur].some(x => kucuk(x) === kucuk(anahtar));
+
+function duzenle(g = {}) {
+  const dizi = (x, n) => (Array.isArray(x) ? x : []).slice(0, n), m = g.marka || {}, o = g.oz || {};
+  return {
+    marka: Object.fromEntries(Object.keys(BOS.marka).map(k => [k, kes(m[k], SINIR.marka)])),
+    ton: ['samimi', 'sade', 'resmi'].includes(g.ton) ? g.ton : 'samimi',
+    stok: g.stok !== false, kombin: g.kombin !== false,
+    oz: Object.fromEntries(Object.entries(BOS.oz).map(([k, v]) => [k, POP[k] ? (POP[k].includes(o[k]) ? o[k] : v) : typeof o[k] === 'boolean' ? o[k] : v])),
+    kurallar: dizi(g.kurallar, SINIR.kural).map(k => ({
+      id: kes(k.id, 24), tur: ['gizle', 'one', 'ayri', 'birlikte'].includes(k.tur) ? k.tur : 'davranis', metin: kes(k.metin, SINIR.metin),
+      acik: k.acik !== false, eslesen: dizi(k.eslesen, 20).map(x => kes(x, 120)).filter(Boolean),
+      bitis: /^\d{4}-\d\d-\d\d$/.test(k.bitis || '') ? k.bitis : '' })),
+    sorular: dizi(g.sorular, SINIR.soru).map(x => ({ id: kes(x.id, 24), s: kes(x.s, 200), c: kes(x.c, SINIR.metin) })).filter(x => x.s && x.c),
+    notlar: dizi(g.notlar, SINIR.not).map(x => ({ id: kes(x.id, 24), urun: kes(x.urun, 120), metin: kes(x.metin, SINIR.metin) })).filter(x => x.urun && x.metin),
+  };
+}
+const etkin = (e, bugun) => e.kurallar.filter(k => k.acik && (!k.bitis || k.bitis >= bugun));
+
+function urunSec(urunler, e, bugun) {
+  const k = etkin(e, bugun), var_ = (u, t) => k.some(x => x.tur === t && x.eslesen.some(m => eslesir(u, m)));
+  return urunler.filter(u => !(e.stok && u.stok <= 0) && !var_(u, 'gizle'))
+    .map(u => ({ ...u, one: var_(u, 'one') })).sort((a, b) => b.one - a.one);
+}
+
+function denetle(cevap, { egitim, urunler, bugun }) {
+  const e = duzenle(egitim), izinli = urunSec(urunler, e, bugun), uyari = []; let liste = [];
+  for (const ad of Array.isArray(cevap?.urunler) ? cevap.urunler : []) {
+    const u = izinli.find(x => kucuk(x.ad) === kucuk(String(ad).replace('★', '')));
+    if (!u) uyari.push('Önerilmemesi gereken bir ürün çıkarıldı'); else if (!liste.includes(u)) liste.push(u);
+  }
+  if (e.kombin) for (const k of etkin(e, bugun).filter(x => x.tur === 'birlikte')) {
+    const [a, ...dig] = k.eslesen, i = liste.findIndex(u => eslesir(u, a));
+    if (i < 0 || liste.some(u => dig.some(d => eslesir(u, d)))) continue;
+    const ek = izinli.find(u => dig.some(d => eslesir(u, d))); if (ek) liste.splice(i + 1, 0, ek);
+  }
+  for (const k of etkin(e, bugun).filter(x => x.tur === 'ayri')) {
+    const [a, ...dig] = k.eslesen; if (!dig.length) continue;
+    if (liste.some(u => eslesir(u, a)) && liste.some(u => dig.some(d => eslesir(u, d)))) { liste = liste.filter(u => !dig.some(d => eslesir(u, d))); uyari.push('Birlikte önerilmeyecek ürün çıkarıldı'); }
+  }
+  const yanit = String(cevap?.yanit ?? '').slice(0, 1500), y = kucuk(yanit);
+  const yasak = e.marka.hayir.split(',').map(kucuk).filter(w => w && new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(y));
+  const gizli = urunler.filter(u => !izinli.some(x => x.ad === u.ad) && y.includes(kucuk(u.ad)));
+  if (yasak.length) uyari.push(`Yasaklı kelime geçti: ${yasak.join(', ')}`);
+  if (gizli.length) uyari.push('Yanıtta gizlenen bir ürün geçti');
+
+  const is = cevap?.islem, isU = (Array.isArray(is?.urunler) ? is.urunler : []).map(a => izinli.find(x => kucuk(x.ad) === kucuk(a))).filter(Boolean);
+  const islem = ['sepet', 'favori'].includes(is?.tip) && e.oz[is.tip] && isU.length ? { tip: is.tip, urunler: [...new Set(isU)].slice(0, 3) } : null;
+  const bos = ['sepet', 'favori'].some(t => islem?.tip !== t && new RegExp(`${t}\\p{L}*\\s+(\\p{L}+\\s+)?(ekledim|eklendi|ekledik)`, 'u').test(y));
+  if (bos) uyari.push('Yapılmayan bir işlem yapılmış gibi söylendi');
+
+  const renkli = c => !e.oz.renk && kucuk(c).split(/[,;]/).some(p => /yakış/.test(p) && /ren[kg]|ton|ten[ie]/.test(p) && !/yapm|yapam|söyleyem|öneremi|önermi|kapalı/.test(p));
+  if (renkli(yanit)) uyari.push('Renk önerisi kapalıyken renk önerildi');
+
+  const kotu = [...yasak, ...gizli.map(u => kucuk(u.ad))];
+  const guvenli = bos ? 'Bunu buradan ekleyemedim. Ürün sayfasından ekleyebilirsin.' : (yanit.match(/[^.!?]+[.!?]*\s*/g) || []).filter(c => !renkli(c) && !kotu.some(w => kucuk(c).includes(w))).join('').trim() || 'Sana başka nasıl yardımcı olabilirim?';
+  const kimlik = new Set(['marka', ...etkin(e, bugun), ...e.sorular, ...e.notlar].map(x => x.id || x));
+  return { yanit, guvenli, urunler: liste.slice(0, 3), islem, kullanilan: [...new Set((Array.isArray(cevap?.kullanilan) ? cevap.kullanilan : []).map(x => String(x).replace(/[[\]]/g, '')))].filter(x => kimlik.has(x)), uyari: [...new Set(uyari)], tekrarDene: yasak.length > 0 || gizli.length > 0 || bos || renkli(yanit) || !yanit };
+}
+
+
+return {duzenle,urunSec,denetle}})(),AS2=(()=>{
+const KURALLAR={one:{id:'k1',tur:'one',metin:'Kabanları öne çıkar',eslesen:['Kaban'],acik:true},gizle:{id:'k2',tur:'gizle',metin:'Jean önerme',eslesen:['Jean'],acik:true}};
+const SORULAR=[{id:'s1',s:'İade süresi kaç gün?',c:'Teslimden sonra 14 gün içinde iade edebilirsin.'},{id:'s2',s:'Kargo ne zaman gelir?',c:'Siparişin 1-3 iş günü içinde kargoya verilir.'}];
+const RESMI={s1:'Teslimden sonra 14 gün içinde iade edebilirsiniz.',s2:'Siparişiniz 1-3 iş günü içinde kargoya verilir.'};
+const egitimYap=st=>({marka:{kim:'Saara, şehirde yaşayanlar için sade ve zamansız parçalar satar.',hayir:'ucuz'},ton:st.ton,kombin:!!st.kombin,kurallar:[...(st.one?[KURALLAR.one]:[]),...(st.gizle?[KURALLAR.gizle]:[])],sorular:SORULAR});
+const alt=s=>String(s??'').toLocaleLowerCase('tr-TR');
+const TURLER=[[/kaban|palto/,['Kaban']],[/trenç/,['Trençkot']],[/\bmont|parka|yağmurluk|rüzgarlık/,['Mont']],[/ceket|blazer/,['Ceket']],[/kazak|triko|balıkçı/,['Kazak','Triko']],[/hırka/,['Hırka']],[/sweat|hoodie|kapüşonlu/,['Sweatshirt','Hoodie']],[/gömle/,['Gömlek']],[/bluz/,['Bluz']],[/tişört|tshirt|t-shirt/,['Tişört']],[/jean|\bkot\b|kot pant/,['Jean']],[/pantolon|altıma/,['Pantolon']],[/eşofman|tayt/,['Eşofman Altı','Tayt']],[/etek|eteğ/,['Etek']],[/şort/,['Şort']],[/çanta/,['Çanta']],[/atkı|eşarp/,['Atkı','Eşarp']],[/bere|şapka/,['Bere','Şapka']],[/eldiven/,['Eldiven']],[/kemer/,['Kemer']],[/yelek/,['Yelek']]];
+const ANLAR=[[/\biş|ofis|toplantı/,['Kazak','Gömlek','Bluz','Kaban']],[/davet|düğün|akşam|yemeğ|özel gün|şık/,['Bluz','Gömlek','Etek','Kaban']],[/soğuk|kış|üşü|sıcak tut/,['Kaban','Mont','Kazak','Hırka']],[/spor|rahat|evde|hafta sonu|günlük/,['Hoodie','Sweatshirt','Eşofman Altı','Tişört']],[/yaz\b|yazlık|plaj|tatil/,['Tişört','Şort','Gömlek']],[/yağmur/,['Mont','Trençkot']],[/hediye/,['Atkı','Eşarp','Çanta','Bere']],[/\büst/,['Kazak','Gömlek','Triko','Kaban']]];
+const RENKLER=[[/siyah/,/siyah/],[/beyaz/,/beyaz|ekru/],[/ekru|krem/,/ekru/],[/camel|deve tüyü/,/camel/],[/lacivert/,/lacivert/],[/mavi/,/mavi|indigo|i̇ndigo/],[/antrasit/,/antrasit/],[/\bgri/,/gri|antrasit/],[/bordo|kırmızı/,/bordo/],[/yeşil|haki|zeytin/,/haki|zeytin/],[/kahve/,/kahve/],[/\bbej/,/bej|taş/],[/\btaş/,/taş/]];
+const UST=['Kazak','Triko','Gömlek','Bluz','Tişört','Hoodie','Sweatshirt','Hırka','Body','Atlet'],DIS=['Kaban','Mont','Ceket','Trençkot','Yelek'],ALT=['Pantolon','Etek','Jean','Şort','Eşofman Altı','Tayt'];
+const TL=n=>n.toLocaleString('tr-TR')+' TL';
+const ORNEK=['Ofise giyebileceğim sıcak bir şey','3.000 TL altı siyah pantolon','Akşam yemeğine ne giysem?','Jean bakıyorum','İade süresi kaç gün?'];
+
+function yerel(soru,st,liste,tum,son){
+ const q=alt(soru).replace(/i̇/g,'i'),R=st.ton==='resmi',K=st.ton==='sade',c=(yanit,urunler=[],kullanilan=[],islem=null)=>({yanit,urunler,kullanilan,islem});
+ if(/iade|değişim/.test(q))return c(R?RESMI.s1:SORULAR[0].c,[],['s1']);
+ if(/kargo|teslim|ne zaman gel/.test(q))return c(R?RESMI.s2:SORULAR[1].c,[],['s2']);
+ if(/sepet/.test(q)&&son&&/ekle|at\b|al\b/.test(q))return c(K?`Sepette: ${son}.`:`${son} sepete eklendi.`,[son],[],{tip:'sepet',urunler:[son]});
+ if(/yapay zek|robot|bot mu|insan mı|kimsin/.test(q))return c(R?'Ben yapay zekâ destekli bir alışveriş asistanıyım. Size ürün seçiminde yardımcı olabilirim.':'Ben yapay zekâ destekli bir alışveriş asistanıyım. Ürün seçmene yardım ederim.');
+ if(/indirim|kupon|kampanya/.test(q))return c(R?'Bu konuda bir bilgim yok, sizi yanıltmak istemem.':'Bu konuda bir bilgim yok, seni yanıltmak istemem.');
+ if(/beden|kalıp/.test(q))return c(R?'Bu ürünler için beden notu girilmemiş. Ürün sayfasındaki beden tablosuna bakabilirsiniz.':'Bu ürünler için beden notu girilmemiş. Ürün sayfasındaki beden tablosuna bakabilirsin.');
+ if(/elbise|ayakkabı|\bbot|sneaker|takım elbise|mayo|bikini/.test(q))return c(R?'Şu an bu türde önerebileceğim bir ürün yok. Etek, gömlek ya da bluz gösterebilirim.':'Şu an bu türde önerebileceğim bir ürün yok. Etek, gömlek ya da bluz göstereyim mi?');
+ const tur=TURLER.filter(x=>x[0].test(q)).flatMap(x=>x[1]),an=tur.length?[]:ANLAR.filter(x=>x[0].test(q)).flatMap(x=>x[1]),renk=RENKLER.filter(x=>x[0].test(q)).map(x=>x[1]);
+ const f=q.replace(/(\d)[.\s](\d{3})/g,'$1$2').match(/(\d{3,5})\s*(?:tl|lira|₺)?\s*(?:['’]?(?:ye|ya|e|a)?\s*kadar|['’]?(?:den|dan|nin|nın)?\s*(?:alt|az|ucuz|geçme))/),ust=f?+f[1]:0,ucuz=/uygun fiyat|en ucuz|hesaplı|bütçe/.test(q);
+ if(!tur.length&&!an.length&&!renk.length&&!ust&&!ucuz){
+  if(/^(merhaba|selam|hey|iyi günler)/.test(q))return c(R?'Merhaba, size nasıl yardımcı olabilirim?':'Merhaba! Bugün ne arıyorsun?');
+  if(/teşekkür|sağ ?ol/.test(q))return c(R?'Rica ederim, iyi alışverişler dilerim.':'Rica ederim, keyifli alışverişler!');
+  return c(R?'Size doğru ürünü önerebilmem için ürün türünü, rengi ya da nerede giyeceğinizi yazabilir misiniz?':'Doğru ürünü bulayım: ne arıyorsun, hangi renk ya da nerede giyeceksin?')}
+ const istek=tur.length?tur:an,gizli=tur.length&&tur.every(t=>tum.some(u=>u.tur===t)&&!liste.some(u=>u.tur===t));
+ const puan=(u,gev)=>{let p=0;const ru=alt(u.renk).replace(/i̇/g,'i');if(istek.length){const i=istek.indexOf(u.tur);if(i<0){if(!gizli||u.tur!=="Pantolon")return -1}else p+=10-(tur.length?0:i)}else if(!UST.concat(DIS,ALT).includes(u.tur))return -1;
+  if(ust&&u.fiyat>ust){if(!gev)return -1;p-=(u.fiyat-ust)/1000}if(renk.length){if(renk.some(r=>r.test(ru.split('/')[0])))p+=6;else if(renk.some(r=>r.test(ru)))p+=4;else if(!gev)return -1}
+  if(ucuz)p-=u.fiyat/500;if(u.one&&!tur.length)p+=8;if(/sıcak|kış|soğuk|üşü/.test(q)&&/yün|kaşe|kaşmir|merinos|kalın/i.test(u.ad))p+=3;if(/şık|davet|düğün|akşam|yemeğ/.test(q)&&/saten|poplin|kalem|kruvaze/i.test(u.ad))p+=4;return p};
+ const sec=g=>liste.map(u=>[u,puan(u,g)]).filter(x=>x[1]>=0||(g&&x[1]>-1)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ let l=sec(false),yakin=false;if(!l.length){l=sec(true);yakin=true}
+ if(!l.length)return c(R?'Şu an buna uygun bir öneri veremiyorum. Rengi ya da bütçeyi biraz genişletebilir miyiz?':'Şu an buna uygun bir önerim yok. Rengi ya da bütçeyi biraz genişletelim mi?',[],gizli?['k2']:[]);
+ const a=l[0],b=l.find(u=>u!==a&&(tur.length?true:u.tur!==a.tur)),rk=u=>{const h=u.renk.split('/');return renk.length?h.find(x=>renk.some(r=>r.test(alt(x).replace(/i̇/g,'i'))))||h[0]:h[0]};
+ const hedef=ALT.includes(a.tur)?['Kazak','Triko','Gömlek']:DIS.concat(UST).includes(a.tur)?['Pantolon','Etek']:[],ek=st.kombin&&liste.filter(u=>hedef.includes(u.tur)&&(!ust||u.fiyat<=ust)&&!/kargo|paraşüt|deri görün|eşofman|örme set/i.test(u.ad)).sort((x,y)=>(/siyah|antrasit/i.test(y.renk.split('/')[0])?1:0)-(/siyah|antrasit/i.test(x.renk.split('/')[0])?1:0)||(/kumaş|merinos/i.test(y.ad)?1:0)-(/kumaş|merinos/i.test(x.ad)?1:0))[0];
+ const bas=gizli?(R?'Şu an bu türde bir önerim yok. En yakın seçenek: ':'Şu an bu türde bir önerim yok. En yakını: '):yakin?(R?'Tam uyan bir önerim yok. En yakın seçenek: ':'Tam uyanı yok ama en yakını: '):R?'Size önerim: ':K?'':'Buna bayılabilirsin: ';
+ let y=`${bas}${a.ad}. ${rk(a)}, ${TL(a.fiyat)}.`;
+ if(ek)y+=K?` Yanına: ${ek.ad}.`:R?` Yanında ${ek.ad} tercih edebilirsiniz.`:` Yanına ${ek.ad} yakışır.`;else if(b&&!K)y+=` Bir seçenek daha: ${b.ad}.`;
+ return c(y,[a.ad,...(ek?[ek.ad]:[]),...(b?[b.ad]:[])].slice(0,3),[...(a.one||b?.one?['k1']:[]),...(gizli?['k2']:[])]);
+}
+
+return {yerel,egitimYap,ORNEK}})();
+const foto=(u,w)=>KOK+u[5]+'.png?width='+w,rnkB=(u,q='')=>u[3].split('/')[0];
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm)document.documentElement.classList.add('rm');
+// ---- giysi çizimleri (100x100)
+const G={
+ kaban:'M36 12L50 26 64 12 82 20 95 68 82 72 76 44 79 94H21L24 44 18 72 5 68 18 20Z|M50 26V94M36 12L42 40 50 26 58 40 64 12M29 64h13M58 64h13',
+ kazak:'M37 17Q50 28 63 17L81 25 95 74 82 79 74 48V84H26V48L18 79 5 74 19 25Z|M37 21Q50 33 63 21M26 77H74',
+ tisort:'M37 17Q50 29 63 17L85 26 95 48 79 55 74 46V84H26V46L21 55 5 48 15 26Z|M37 20Q50 34 63 20',
+ gomlek:'M38 13L50 22 62 13 81 23 94 72 81 76 74 48V88H26V48L19 76 6 72 19 23Z|M50 22V88M38 13L43 31 50 22 57 31 62 13',
+ pantolon:'M30 8H70L80 94H57L50 36 43 94H20Z|M29 16H71M50 16V36',
+ sort:'M28 22H72L82 74H55L50 48 45 74H18Z|M27 30H73',
+ etek:'M34 14H66L86 86H14Z|M33 22H67M44 24L36 86M56 24L64 86',
+ canta:'M20 40H80L88 88H12Z|M33 40Q33 14 50 14T67 40M20 52H80',
+ atki:'M32 14Q50 28 68 14L72 32 63 38V92H45V42L28 32Z|M45 82H63M32 14Q46 34 63 38',
+ sapka:'M20 62Q18 22 50 20 82 22 80 62Z|M14 62H86V78H14Z',
+ yelek:'M36 14L50 30 64 14 76 22 74 44 77 88H23L26 44 24 22Z|M50 30V88'};
+const TUR={Kaban:'kaban',Trençkot:'kaban',Mont:'kaban',Ceket:'kaban',Yelek:'yelek',Kazak:'kazak',Hırka:'gomlek',Triko:'kazak',Sweatshirt:'kazak',Hoodie:'kazak',Gömlek:'gomlek',Bluz:'gomlek',Tişört:'tisort',Body:'tisort',Atlet:'yelek',Pantolon:'pantolon',Jean:'pantolon','Eşofman Altı':'pantolon',Tayt:'pantolon',Şort:'sort',Etek:'etek',Çanta:'canta',Atkı:'atki',Eşarp:'atki',Kemer:'sapka',Bere:'sapka',Şapka:'sapka',Eldiven:'sapka'};
+const RENK=[['Camel','#c08a55'],['Antrasit','#46494d'],['İndigo','#33507f'],['Koyu Mavi','#33507f'],['Lacivert','#26355a'],['Açık Mavi','#8fb1d3'],['Orta Mavi','#5d85b3'],['Mavi','#7ba0c8'],['Bordo','#7b2f38'],['Haki','#6f7350'],['Zeytin','#6f7350'],['Kahve','#6e4a35'],['Bej','#d6c3a5'],['Taş','#b9b3a8'],['Gri','#a4a8ac'],['Şampanya','#dcc9a6'],['Ekru','#fff'],['Beyaz','#fff'],['Siyah','#1b1b1b']];
+const renk=r=>(RENK.find(x=>r.split('/')[0].includes(x[0]))||['','#1b1b1b'])[1];
+const giy=(t,r,ek='')=>{const [a,b]=G[t].split('|'),k=['#1b1b1b','#46494d','#33507f','#26355a','#7b2f38','#6e4a35','#6f7350'].includes(r)?'#ffffff88':'#000';return `<svg viewBox="0 0 100 100" ${ek}><path d="${a}" fill="${r}" stroke="${r=='#fff'?'#000':r}" stroke-width="1.6" stroke-linejoin="round"/><path d="${b}" fill="none" stroke="${k}" stroke-width="1.6" stroke-dasharray="4 2.6"/></svg>`};
+const bulU=ad=>KAT.find(u=>u[0]==ad),tl=n=>n.toLocaleString('tr-TR')+' TL';
+
+// ---- kaban kalıbı: [adım, yol, dağılma x, y, açı, iç çizgi, renk]
+const P=[
+ [2,'M192 172C140 190 116 250 106 330L70 590 148 608 200 372Z',-10,-120,-34,'M150 230L112 560','#b47d49'],
+ [2,'M508 172C560 190 584 250 594 330L630 590 552 608 500 372Z',30,-90,38,'M550 230L588 560','#a87342'],
+ [0,'M272 118L192 160 200 400 172 706 352 716 352 300Z',-120,60,-13,'M262 230V640','#c08a55'],
+ [0,'M428 118L508 160 500 400 528 706 348 716 348 300Z',130,20,16,'M438 230V640','#b98350'],
+ [1,'M300 96Q350 116 400 96L414 190 350 400 286 190Z',0,-60,-22,'M306 200H394','#7d5530'],
+ [1,'M300 96L262 122 218 214 256 224 236 252 352 408 350 316Z',-190,250,-48,'M270 140L340 350','#ab7443'],
+ [1,'M400 96L438 122 482 214 444 224 464 252 348 408 350 316Z',200,300,42,'M430 140L360 350','#a06b3c'],
+ [3,'M206 500L316 508 314 548 204 540Z',-70,190,24,'M216 520L304 527','#9c6839'],
+ [3,'M494 500L384 508 386 548 496 540Z',90,150,-28,'M484 520L396 527','#93612f']];
+const parca=(q,i,s='')=>`<g class="parca" data-i="${i}" style="${s}"><path class="k" d="${q[1]}" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path class="d" d="${q[1]}" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="9 6" style="transform-box:fill-box;transform-origin:center;transform:scale(.88,.95)"/><path class="o" d="${q[5]}" fill="none" stroke="#000" stroke-width="1.6"/></g>`;
+const MASA=[[2,-190,60,-24],[3,205,-30,26],[0,-120,-250,30],[1,150,330,-20],[5,-230,330,40],[6,250,-310,-24],[7,-40,300,-18],[4,20,-150,14]];
+$('#masa').innerHTML=MASA.map(([i,x,y,a])=>parca(P[i],i,`transform-box:fill-box;transform-origin:center;transform:translate(${x}px,${y}px) rotate(${a}deg)`)).join('');
+$('#kalip').innerHTML=P.map(parca).join('')+'<g id="dgm" fill="#000"><circle cx="350" cy="452" r="11"/><circle cx="350" cy="532" r="11"/><circle cx="350" cy="612" r="11"/></g><g id="etiket"><rect x="304" y="132" width="92" height="36" rx="3" fill="#fff" stroke="#db4b2c" stroke-width="2.5" stroke-dasharray="6 4"/><text x="350" y="156" text-anchor="middle" font-size="18" font-weight="600" font-family="inherit">markan</text></g>';
+const KP=$$('#kalip .parca');KP.forEach(g=>{g.style.transformBox='fill-box';g.style.transformOrigin='center'});
+
+// ---- canlı deneme
+let once='';
+const yaz=()=>{const ton=$('[name=ton]:checked').value,one=+$('#one').checked,km=$('#kombin').checked,m=C.ANA[ton][one]+(km?' '+C.EK[ton]:'');
+ $('#soru').textContent=C.SORU;$('#cevap').replaceChildren(...m.split(' ').map((w,i)=>{const s=document.createElement('span');s.textContent=w+' ';s.style.animationDelay=i*28+'ms';return s}));
+ $('#urun').innerHTML=[C.URUN[one?'kaban':'kazak'],...(km?[C.URUN.pantolon]:[])].map(a=>{const u=bulU(a);return `<div>${'<img alt="" src="'+foto(u,120)+'">'}<span>${u[0]}<br><strong style="font-weight:600">${tl(u[2])}</strong></span></div>`}).join('');
+ const k=[{samimi:'Samimi',sade:'Sade',resmi:'Resmî'}[ton]+' ton',...(one?['Kabanları öne çıkar']:[]),...(km?['Kombin öner']:[])];
+ $('#kul').innerHTML='Kullanılan: '+k.map(x=>`<b class="${once&&!once.includes(x)?'yeni':''}">${x}</b>`).join('');once=k};
+$$('.ayar input').forEach(e=>e.addEventListener('change',yaz));yaz();
+
+// ---- canlı mağaza
+const U=KAT.map(([ad,tur,fiyat,renk,stok])=>({ad,tur,fiyat,renk,stok})),raf=$('.raf'),akis=$('.akis'),bugun=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());
+let canli=false,sohbet=[],sonU='',sepet=0,mesgul=false,tur=0,oneri=[];
+const durum=()=>({ton:$('[name=mton]:checked').value,one:$('#m-one').checked,gizle:$('#m-gizle').checked,kombin:$('#m-kombin').checked});
+raf.innerHTML=KAT.map((u,i)=>`<div class="uk" data-i="${i}"><div class="g"><img loading="lazy" alt="${u[0]}, ${rnkB(u)}" src="${foto(u,360)}"><button type="button" aria-label="${u[0]} ürününü sepete ekle">+</button></div><span><b>${u[0]}</b>${tl(u[2])}</span></div>`).join('');
+const UK=$$('.uk',raf);
+// ürünler yeni yerlerine kayar (önce ölç, sonra taşı)
+const diz=()=>{const e=MT.duzenle(AS2.egitimYap(durum())),L=MT.urunSec(U,e,bugun),ad=L.map(u=>u.ad),s=[...oneri.filter(a=>ad.includes(a)),...ad.filter(a=>!oneri.includes(a))];
+ const gor=UK.filter(x=>x.isConnected).map(x=>[x,x.getBoundingClientRect()]).filter(([,r])=>r.bottom>0&&r.top<innerHeight);
+ const el=s.map(a=>UK[U.findIndex(u=>u.ad===a)]);UK.forEach(x=>{const i=s.indexOf(U[x.dataset.i].ad),o=oneri.includes(U[x.dataset.i].ad)&&i>=0;x.classList.toggle('o',o);$('em',x)?.remove();if(o){const t=document.createElement('em');t.textContent='Öneri';x.prepend(t)}else if(L.find(u=>u.ad===U[x.dataset.i].ad)?.one){const t=document.createElement('em');t.textContent='Öne çıkan';x.prepend(t)}});
+ raf.replaceChildren(...el);raf.classList.toggle('sec',oneri.length>0);raf.scrollTo(0,0);$('#adet').textContent=s.length+' ürün';
+ if(!rm)gor.forEach(([x,r])=>{if(!x.isConnected)return;const y=x.getBoundingClientRect(),dx=r.left-y.left,dy=r.top-y.top;if(Math.abs(dx)+Math.abs(dy)>2)x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.3,.9,.25,1)'})})};
+const sepeteEkle=()=>{sepet++;const k=$('#sepet');k.textContent=sepet;k.classList.remove('zip');void k.offsetWidth;k.classList.add('zip')};
+raf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sonU=U[b.closest('.uk').dataset.i].ad;sepeteEkle();b.classList.add('ok');b.textContent='✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='+'},1200)});
+const bal=(t,k)=>{const p=document.createElement('div');p.className='bal '+k;p.textContent=t;akis.append(p);akis.scrollTo({top:1e6,behavior:'smooth'});return p};
+const kipYaz=()=>$('#kip').textContent=canli?'Canlı yapay zekâ':'Hızlı deneme, hazır kurallarla';
+const yerelCevap=(q,st)=>{const egitim=AS2.egitimYap(st),h=AS2.yerel(q,st,MT.urunSec(U,MT.duzenle(egitim),bugun),U,sonU),r=MT.denetle(h,{egitim,urunler:U,bugun});return {yanit:r.uyari.length?r.guvenli:r.yanit,urunler:r.urunler.map(u=>u.ad),islem:r.islem,kullanilan:r.kullanilan}};
+const bekleT=ms=>new Promise(r=>setTimeout(r,ms));
+async function sor(q){q=q.trim().slice(0,200);if(!q||mesgul)return;mesgul=true;const t=tur,st=durum();bal(q,'m');sohbet.push({kim:'musteri',metin:q});
+ const y=bal('','a yaz');y.innerHTML='<i></i><i></i><i></i>';y.setAttribute('aria-label','Asistan yazıyor');let r;
+ if(canli)try{const c=await fetch('/api/sohbet',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({st,sohbet}),signal:AbortSignal.timeout(25000)});if(!c.ok)throw 0;r=await c.json()}catch{r=null}
+ const yedek=canli&&!r;if(!r){if(!canli)await bekleT(650);r=yerelCevap(q,st)}
+ if(t!==tur){return}y.remove();mesgul=false;bal(r.yanit,'a');sohbet.push({kim:'asistan',metin:r.yanit});oneri=r.urunler||[];
+ if(oneri.length){const d=document.createElement('div');d.className='ur';d.innerHTML=oneri.slice(0,2).map(a=>{const u=bulU(a);return u?`<div><img alt="" src="${foto(u,120)}"><span>${u[0]}<br><strong style="font-weight:600">${tl(u[2])}</strong></span></div>`:''}).join('');akis.append(d);sonU=oneri[0]}
+ if(r.islem?.tip==='sepet')r.islem.urunler.forEach(sepeteEkle);
+ const ad={k1:'Kabanları öne çıkar',k2:'Jean önerme',s1:'İade bilgisi',s2:'Kargo bilgisi'},k=[{samimi:'Samimi',sade:'Sade',resmi:'Resmî'}[st.ton]+' ton',...(r.kullanilan||[]).map(x=>ad[x]).filter(Boolean)];
+ const n=document.createElement('div');n.className='kul';n.innerHTML='Kullanılan: '+k.map(x=>'<b>'+x+'</b>').join('')+(yedek?' <span>Yapay zekâ gecikti, hazır kurallar cevapladı.</span>':'');akis.append(n);akis.scrollTo({top:1e6,behavior:'smooth'});if(oneri.length)diz()}
+const basla=()=>{tur++;mesgul=false;sohbet=[];oneri=[];sonU='';sepet=0;$('#sepet').textContent=0;akis.replaceChildren();bal(durum().ton==='resmi'?'Merhaba, size nasıl yardımcı olabilirim?':'Merhaba, bugün ne arıyorsun?','a');diz()};
+$('.cip').innerHTML=AS2.ORNEK.map(x=>'<button type="button">'+x+'</button>').join('');$('.cip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sor(b.textContent)});
+$('#sor').addEventListener('submit',e=>{e.preventDefault();const i=$('#sor-s');if(mesgul)return;sor(i.value);i.value=''});$('#sifir').addEventListener('click',basla);
+$$('.egit input').forEach(x=>x.addEventListener('change',()=>{diz();const n=document.createElement('div');n.className='kul';n.innerHTML='Kural değişti, sonraki cevapta geçerli.';akis.append(n);akis.scrollTo({top:1e6})}));
+$('#kendi').addEventListener('submit',e=>{e.preventDefault();const i=$('#kendi-s'),q=i.value;if(!q.trim())return i.focus();$('[name=mton][value='+$('[name=ton]:checked').value+']').checked=true;$('#m-one').checked=$('#one').checked;$('#m-kombin').checked=$('#kombin').checked;diz();i.value='';$('.mag').scrollIntoView({block:'start'});sor(q)});
+$('#odak').addEventListener('click',()=>setTimeout(()=>$('#sor-s').focus({preventScroll:true}),700));
+const canliBak=location.protocol.startsWith('http')?fetch('/api/durum').then(r=>r.json()).then(r=>{canli=r.canli===true}).catch(()=>{}):Promise.resolve();canliBak.then(kipYaz);
+
+// ---- dönen kelime
+{const D=$$('.don span');let i=0;if(!rm)setInterval(()=>{if(document.hidden||scrollY>innerHeight)return;const a=D[i];i=(i+1)%D.length;const b=D[i];b.style.transition='none';b.classList.remove('cik');void b.offsetWidth;b.style.transition='';a.classList.replace('on','cik');b.classList.add('on')},2600)}
+// ---- kalıp kâğıdı
+if(!rm&&matchMedia('(hover:hover)').matches){let e0;addEventListener('pointermove',e=>{if(!e0)requestAnimationFrame(()=>{const z=e0.target.closest?.('.izg');if(z){const h=z,r=h.getBoundingClientRect();h.style.setProperty('--mx',e0.clientX-r.left+'px');h.style.setProperty('--my',e0.clientY-r.top+'px')}e0=0});e0=e},{passive:true})}
+// ---- panel kartı renk
+$('.rnk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('.rnk button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#gor').style.setProperty('--v',b.style.getPropertyValue('--r'))});
+// ---- fiyat
+{const R=$('#rakam'),sw=$('.sec2 [role=switch]'),ET=$('.etiket');let yil=false,don=0;
+ const kur=()=>{const k='$'+(yil?FIYAT.yillik:FIYAT.aylik);$('.tut small').textContent=yil?'/ yıl':'/ ay';if(R.dataset.n!=k.length){R.dataset.n=k.length;R.innerHTML=[...k].map((c,n)=>/\d/.test(c)?`<span><i style="--n:${n}">${'0123456789'.repeat(3).split('').join('<br>')}</i></span>`:`<span>${c}</span>`).join('');void R.offsetWidth}
+  let j=0;[...k].forEach(c=>{if(/\d/.test(c)){const el=$$('i',R)[j++];el.style.transform=`translateY(-${(+c+10*(don%2+ (don?0:0)))}em)`}});R.setAttribute('role','img');R.setAttribute('aria-label',(yil?'Yılda ':'Ayda ')+k.slice(1)+' dolar')};
+ const sec=v=>{if(v===yil)return;yil=v;don++;sw.setAttribute('aria-checked',v);$$('.sec2 [data-p]').forEach(b=>b.classList.toggle('on',(b.dataset.p==='1')===v));$('#plan').textContent=v?'Yıllık plan':'Aylık plan';kur();ET.classList.remove('sal');void ET.offsetWidth;ET.classList.add('sal')};
+ sw.addEventListener('click',()=>sec(!yil));$$('.sec2 [data-p]').forEach(b=>b.addEventListener('click',()=>sec(b.dataset.p==='1')));kur();
+ $('#fnot').textContent='Fiyatlara KDV dahil. Yıllık ödersen bir yılda '+(12*FIYAT.aylik-FIYAT.yillik)+' dolar daha az ödersin.'}
+
+// ---- ürün yığını
+const sec=['Pileli Midi Etek','Saten Gömlek','Pileli Kumaş Pantolon'],aski=$('.aski');
+aski.innerHTML=KAT.map((u,i)=>`<img alt="" src="${foto(u,160)}" class="${sec.includes(u[0])?'sec':''}" style="--r:${(i*37%50)-25}deg">`).join('');
+const AS=$$('img',aski),sira=AS.map((_,i)=>(i*61)%AS.length);
+const sigdir=()=>{const w=aski.clientWidth,h=aski.clientHeight;let b=130;const g=innerWidth<900?3:6;while(b>26){const n=Math.floor((w+g)/(b+g)),kw=(w-g*(n-1))/n;if(Math.ceil(AS.length/n)*(kw+g)<=h)break;b-=2}aski.style.setProperty('--b',b+'px')};
+
+// ---- askı
+const as=(t,r)=>{const g=giy(t,r).replace(/^<svg[^>]*>|<\/svg>$/g,'');return `<svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path d="M50 24V13Q50 9 54 9 60 9 58 3 55-2 49 0" fill="none" stroke="#000" stroke-width="2.6"/><path d="M50 24L84 42H16Z" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/>${t?`<g transform="translate(0 ${t=='pantolon'?30:26})">${g}</g>`:''}</svg>`};
+const bos='<svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path d="M50 24V13Q50 9 54 9 60 9 58 3 55-2 49 0" fill="none" stroke="#000" stroke-width="2.6"/><path d="M50 24L84 42H16Z" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+$('.ray').innerHTML=[
+ [bos+bos,'<p class="bal m" style="margin:0">Kışlık bir kaban bakıyorum, camel seviyorum.</p>'],
+ [as('kaban','#c08a55'),`<p class="bal a">Kaşe Kaban tam camel, ${tl(bulU('Kaşe Kaban')[2])}. Yanına ne giyeceğini de gösterebilirim.</p>`],
+ [as('kazak','#46494d')+as('pantolon','#1b1b1b'),'<p class="bal m" style="margin:0">Olur, göster.</p><p class="bal a">Merinos V Yaka Kazak ve Pileli Kumaş Pantolon. İkisi de koyu, kaban öne çıkar.</p>'],
+ [as('kaban','#c08a55')+as('canta','#db4b2c'),'<p class="bal m" style="margin:0">Kabanı sepete ekle.</p><p class="bal a">Kaşe Kaban’ı sepetine ekledim.</p>']
+].map(([a,b])=>`<div class="dur"><div class="kan">${a}</div><div class="yz">${b}</div></div>`).join('');
+
+// ---- kaydırma
+
+const ned=$('#nedir'),NP=$('p',ned),IP=$('#iplik>path'),IG=$('#iplik>g');NP.innerHTML=NP.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ');const NS=$$('span',NP);let IU=1;
+const iplikKur=()=>{const W=ned.clientWidth,H=innerHeight,x=v=>v*W,y=v=>v*H;IP.setAttribute('d',`M${x(-.04)} ${y(.24)}C${x(.2)} ${y(.12)} ${x(.42)} ${y(.14)} ${x(.62)} ${y(.22)}S${x(1.01)} ${y(.3)} ${x(.965)} ${y(.56)}S${x(.8)} ${y(.92)} ${x(.6)} ${y(.88)}S${x(.5)} ${y(.77)} ${x(.57)} ${y(.79)}S${x(.6)} ${y(.95)} ${x(.4)} ${y(.93)}S${x(.12)} ${y(.84)} ${x(.1)} ${y(1.1)}`);IU=IP.getTotalLength();IP.style.strokeDasharray=IU+' '+IU};iplikKur();
+const KR=$$('.kart'),MG=$('.mag');
+const S=Object.fromEntries(['sorun','egitim','an','olcum'].map(i=>[i,$('#'+i)])),ray=$('.ray'),AD=$$('.adim>div'),MP=$$('#masa .parca');
+const oran=e=>rm?1:kis(-e.getBoundingClientRect().top/(e.offsetHeight-innerHeight));
+let sonY=scrollY,sal=0,bekle=0;
+const ciz=()=>{bekle=0;const y=scrollY,hiz=y-sonY;sonY=y;
+ if(y<innerHeight*1.2&&!rm)MP.forEach((g,n)=>{const [,x,yy,a]=MASA[n];g.style.transform=`translate(${x*(1+y/2600)}px,${yy-y*(.05+n*.022)}px) rotate(${a+y*.02*(n%2?1:-1)}deg)`});
+ if(!rm){const r=MG.getBoundingClientRect(),k=kis((innerHeight-r.top)/(innerHeight*.75));MG.style.transform=k<1?`scale(${.86+.14*yum(k)})`:'none';
+ KR.forEach((c,i)=>{const n=KR[i+1];if(!n)return;const h=c.offsetHeight,t=ara(n.getBoundingClientRect().top,c.getBoundingClientRect().top+h,c.getBoundingClientRect().top+16);c.style.transform=`scale(${1-.05*t})`})}
+ {const t=oran(ned),u=ara(t,.02,.96)*IU;IP.style.strokeDashoffset=IU-u;const a=IP.getPointAtLength(Math.max(0,u-3)),b=IP.getPointAtLength(u);IG.setAttribute('transform',`translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.3})`);const n=ara(t,.06,.8)*NS.length;NS.forEach((e,i)=>e.classList.toggle('on',i<n))}
+ let p=oran(S.sorun);const n=Math.round(ara(p,.04,.62)*AS.length);AS.forEach((e,i)=>e.classList.toggle('on',sira[i]<n));S.sorun.classList.toggle('bul',p>.74);
+ p=oran(S.egitim);const k=innerWidth<900?.62:1;
+ KP.forEach((g,i)=>{const [st,,x,yy,a,,r]=P[i],b=.07+st*.19+(i%2)*.025,t=yum(ara(p,b,b+.13));g.style.transform=`translate(${x*k*(1-t)}px,${yy*k*(1-t)}px) rotate(${a*(1-t)}deg)`;const d=t>.96;$('.k',g).style.fill=d?r:'#fff';$('.d',g).style.stroke=d?'#fff':'#000';$('.d',g).style.strokeOpacity=d?.65:1;$('.o',g).style.opacity=1-t});
+ $('#dgm').style.opacity=ara(p,.76,.8);const e=yum(ara(p,.84,.92));$('#etiket').style.cssText=`opacity:${ara(p,.84,.87)};transform-origin:350px 150px;transform:scale(${1+Math.sin(e*Math.PI)*1.3+e*.05})`;
+ const ad=p<.25?0:p<.44?1:p<.63?2:p<.83?3:4;if(!rm)AD.forEach((d,i)=>d.classList.toggle('on',i==ad));
+ p=oran(S.an);if(!rm)ray.style.transform=`translateX(${-ara(p,.06,.94)*(ray.scrollWidth-innerWidth)}px)`;
+ sal+=(kis(hiz*.12,-9,9)-sal)*.25;if(Math.abs(sal)<.03)sal=0;ray.style.setProperty('--sal',sal.toFixed(2)+'deg');
+ p=oran(S.olcum);const t=yum(ara(p,.05,.6)),W=innerWidth;$('.top.a').style.width=30+t*52+'vw';$('.top.b').style.width=30+t*28+'vw';$('.mez').style.width=ara(p,.25,.8)*100+'vw';
+ const f=$('.fark');f.style.left=`calc(58vw - var(--kenar))`;f.style.width='24vw';S.olcum.classList.toggle('olc',p>.7);
+ if(sal)iste()};
+const iste=()=>{if(!bekle)bekle=requestAnimationFrame(ciz)};
+addEventListener('scroll',iste,{passive:true});addEventListener('resize',()=>{sigdir();iplikKur();iste()});basla();sigdir();ciz();document.fonts?.ready.then(()=>{sigdir();iste()});
+
+$('#form').addEventListener('submit',e=>{e.preventDefault();$('#durum').textContent='Bu sayfa tasarım taslağı. Form henüz takvime bağlı değil, bilgilerin gönderilmedi.'});
+}
+</script>
+</body></html>
