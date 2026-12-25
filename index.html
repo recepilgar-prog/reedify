@@ -161,6 +161,7 @@ form{background:#fff;border-radius:18px;padding:26px;display:grid;gap:16px}
 form label{display:grid;gap:6px;font-size:16px;font-weight:500}
 form input{font-family:inherit;font-size:17px;min-height:50px;border:1.5px solid #000;border-radius:6px;padding:0 14px;width:100%;background:#fff;color:#000}
 form .dug{justify-content:center}
+#form .iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}#form small{font-size:15px;font-weight:400;color:var(--gri)}
 form output{font-size:16px;line-height:1.4}form output:empty{display:none}
 footer{background:var(--mercan);overflow:hidden;margin-top:-1px}
 footer .lg{display:block;width:calc(100% - var(--kenar)*2);margin:0 auto;fill:#fff}
@@ -405,8 +406,11 @@ h1 .sat{display:block}
  <details><summary>Hangi mağazalar için uygun?</summary><p>Shopify kullanan moda mağazaları için tasarlandı.</p></details>
  <details><summary>Fiyatı ne kadar?</summary><p>Aylık plan 99 dolar, yıllık plan 999 dolar, KDV dahil. Yıllık ödersen bir yılda 189 dolar daha az ödersin.</p></details></div></section>
 
-<section class="bolum or" id="demo"><div><h2>Kendi ürünlerinle gör</h2><p class="p">Mağaza adresini yaz. Görüşmede asistanı senin ürünlerin ve senin tonunla konuşalım.</p></div>
- <form id="form"><label>Adın<input id="ad" name="ad" autocomplete="name" required></label><label>İş e-postan<input id="eposta" name="eposta" type="email" autocomplete="email" required></label><label>Mağaza adresin<input id="magaza" name="magaza" placeholder="magazan.com" required></label><button class="dug">Demo ayarla</button><output id="durum"></output></form></section>
+<section class="bolum or" id="demo"><div><h2>Kendi ürünlerinle gör</h2><p class="p">Bilgilerini bırak. Görüşmede asistanı senin ürünlerin ve senin tonunla konuşalım.</p></div>
+ <form id="form"><div class="iki"><label>İsim<input id="ad" name="isim" autocomplete="given-name" maxlength="60" pattern=".*\S.*" title="İsmini yaz" required></label><label>Soyisim<input id="soyad" name="soyisim" autocomplete="family-name" maxlength="60" pattern=".*\S.*" title="Soyismini yaz" required></label></div>
+  <label>Telefon no<input id="tel" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05xx xxx xx xx" pattern="\+?[0-9 \(\)\-]{10,19}" title="Telefonunu alan koduyla yaz, örneğin 05xx xxx xx xx" required></label>
+  <label>E-mail<input id="eposta" name="eposta" type="email" autocomplete="email" maxlength="120" required></label>
+  <label><span>Mağaza adresi <small>(isteğe bağlı)</small></span><input id="magaza" name="magaza" inputmode="url" maxlength="120" placeholder="magazan.com"></label><button class="dug">Demo ayarla</button><output id="durum"></output></form></section>
 </main>
 <footer><svg class="lg" viewBox="0 0 600 160" role="img" aria-label="reedify"><use href="#lg"/></svg><div><span>© 2026 Reedify AI</span><span>Gizlilik ve kullanım koşulları hazırlanıyor</span></div></footer>
 
