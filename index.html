@@ -168,6 +168,9 @@ summary::after{content:"";width:13px;height:13px;flex:none;border:2.5px solid #0
 details[open] summary::after{background:var(--mercan);border-color:var(--mercan);transform:rotate(45deg)}
 details p{padding:0 40px 24px 0;max-width:60ch}
 
+/* ip, soruların karelerinden geçip demo düğmesine iner. ip5, ip4'ün beyaz kartın üstünde kalan mercan parçasıdır */
+#sss,#demo{position:relative;isolation:isolate}.ip{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden;pointer-events:none}#ip5{z-index:1}
+.dk summary::after{border-color:var(--mercan)}#form .dug.vardi::after{animation:zip .5s}
 #demo{background:var(--mercan);display:grid;grid-template-columns:1fr minmax(0,460px);gap:6vw;align-items:start;padding-bottom:clamp(56px,7vw,100px)}
 #demo h2{color:#fff}#demo .p{margin-top:24px;max-width:36ch;font-size:clamp(18px,1.5vw,22px)}
 form{background:#fff;border-radius:18px;padding:26px;display:grid;gap:16px}
@@ -180,7 +183,7 @@ form output{font-size:16px;line-height:1.4}form output:empty{display:none}
 footer{background:var(--mercan);overflow:hidden;margin-top:-1px}
 footer .lg{display:block;width:calc(100% - var(--kenar)*2);margin:0 auto;fill:#fff}
 footer div{display:flex;flex-wrap:wrap;gap:6px 28px;padding:28px var(--kenar);font-size:16px}
-footer div span:first-child{margin-right:auto}@media (max-width:640px){footer div span:first-child{flex-basis:100%}}footer div a{display:inline-block;padding:10px 0;margin:-10px 0;text-underline-offset:3px}
+footer div span:first-child{margin-right:auto}@media (max-width:640px){footer div span:first-child{flex-basis:100%}}@media(max-width:900px){footer div{padding-right:76px}}footer div a{display:inline-block;padding:10px 0;margin:-10px 0;text-underline-offset:3px}
 /* sosyal medya: üstüne gelince ikon yazının üstünde belirir, tıklayınca zıplar */
 .ssy{list-style:none;margin:clamp(20px,3vw,44px) 0 0;padding:0 var(--kenar);display:flex;flex-wrap:wrap;justify-content:center}
 .ssy li{position:relative;transition:opacity .2s}.ssy.var li:not(.ac){opacity:.5}
@@ -238,6 +241,9 @@ h1 .sat{display:block}
 .uk b{font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.uk>span{min-height:57px}
 .uk em{position:absolute;left:8px;top:8px;z-index:1;font-style:normal;font-size:14px;font-weight:500;background:var(--mercan);color:#000;padding:4px 9px;border-radius:4px}
 .raf.sec .uk:not(.o){opacity:.28}
+.sik .egit{padding-block:5px}.sik .vit>header,.sik .sbt .ad{padding-block:0;height:56px}.sik .vit>header{box-sizing:border-box}.sik .vit>header b{font-size:23px}
+.sik .raf{padding-block:14px 12px;scroll-padding-top:14px;row-gap:12px}.sik .uk{gap:6px;font-size:14px;line-height:1.2}.sik .uk>span{min-height:51px}.sik .uk button{width:36px;height:36px;right:6px;bottom:6px;font-size:21px}
+.sik .akis{padding-block:14px}.sik .sor{padding-block:10px 12px}
 .sbt{border-left:1.5px solid #000;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#fff}
 .sbt .ad{padding:14px 18px;border-bottom:1.5px solid #000;display:flex;align-items:center;gap:12px;font-weight:500;line-height:1.2}
 .sbt .ad::before{content:"";width:14px;height:14px;background:var(--mercan);flex:none}
@@ -303,12 +309,14 @@ h1 .sat{display:block}
 .fk .dug::after{width:12px;height:12px}
 #fiyat .drm{margin-top:14px}
 
+@media(min-width:901px) and (max-height:800px){.ilk .soz{height:calc(100svh - 72px);min-height:430px;padding-block:24px 28px;gap:20px}.ilk .alt{gap:18px}.masa{padding-block:14px}.masa .dene{gap:8px}.masa .sohbet{min-height:298px;padding:14px 18px;gap:9px;font-size:15.5px;line-height:1.36}.masa .kendi{padding:8px}}
 @media(max-width:1240px){.egit strong{display:none}.egit{gap:8px 18px}.egit .ton span{padding:0 11px}.egit .ana{font-size:15px}}
 @media(max-width:900px){
  .egit strong{display:block}.egit .ana{font-size:inherit}
  .mgv{display:flex;flex-direction:column;height:auto}.vit{grid-template-rows:auto auto}
  .raf{display:flex;scroll-snap-type:none;overflow:auto hidden;padding:16px;gap:12px}.uk{flex:0 0 140px}
- .sbt{border-left:0;border-top:1.5px solid #000;grid-template-rows:auto 380px auto auto}
+ .sbt{border-left:0;border-top:1.5px solid #000;grid-template-rows:auto auto auto auto}.akis{min-height:150px;max-height:380px}
+ #canli{padding-bottom:44px}#nedir .yap{height:auto;top:max(72px,calc(50svh - 176px));padding:104px var(--kenar);overflow:visible}
  .egit{padding:12px 16px;gap:4px 16px}.egit>*{width:100%}.egit .ton span{padding:0 6px}.egit .ton{display:grid}.egit .ana:nth-of-type(1){margin-left:0}
  .kart{grid-template-columns:minmax(0,1fr);min-height:0;top:calc(84px + var(--i)*10px)}.kart .re{border-left:0;border-top:2px solid #000;min-height:290px}.kart>div{gap:14px}
  .fk{grid-template-columns:minmax(0,1fr)}.dhl{border-radius:6px;gap:8px;padding:14px 13px 4px}.dhl li{font-size:15px;letter-spacing:-.022em;padding:8px 0;gap:8px;grid-template-columns:8px 1fr auto}.dhl li::before{width:8px;height:8px}.dhl li small{font-size:14px}
@@ -429,7 +437,7 @@ h1 .sat{display:block}
  <li><svg viewBox="0 0 44 38"><circle cx="22" cy="19" r="14"/><path d="M12 9l20 20"/></svg>Kart, kimlik ya da şifre istemez</li>
  <li><svg viewBox="0 0 44 38"><path d="M22 4L40 34H4z"/></svg>Yapay zekâ olduğunu gizlemez</li></ul></div></section>
 
-<section class="bolum" id="sss"><h2>Akla takılanlar</h2><div>
+<section class="bolum" id="sss"><svg id="ip3" class="ip" aria-hidden="true"><path fill="none" stroke="#db4b2c" stroke-width="4" stroke-linecap="round"/><g><path d="M-6 0L40-5Q54-6 58 0 54 6 40 5Z" fill="#db4b2c"/><path d="M4 0H16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></svg><h2>Akla takılanlar</h2><div>
  <details open><summary>Bugün mağazamda çalışır mı?</summary><p>Ürün bağlantısı ve marka eğitimi paneli çalışıyor. Mağaza içindeki sohbet penceresini pilot markalarla açacağız.</p></details>
  <details><summary>Stokta olmayan ürünü önerir mi?</summary><p>Stok kuralı açıkken biten ürünler asistana hiç gönderilmez. Gizlediğin ürünler de öyle.</p></details>
  <details><summary>Kuralıma uymazsa ne olur?</summary><p>Cevap müşteriye gitmeden bir kez daha denetlenir. Yasakladığın kelime ya da gizlediğin ürün geçiyorsa o bölüm çıkarılır.</p></details>
@@ -437,7 +445,7 @@ h1 .sat{display:block}
  <details><summary>Hangi mağazalar için uygun?</summary><p>Shopify kullanan moda mağazaları için tasarlandı.</p></details>
  <details><summary>Fiyatı ne kadar?</summary><p>Aylık plan 99 dolar, yıllık plan 999 dolar, KDV dahil. Yıllık ödersen bir yılda 189 dolar daha az ödersin.</p></details></div></section>
 
-<section class="bolum or" id="demo"><div><h2>Kendi ürünlerinle gör</h2><p class="p">Bilgilerini bırak. Görüşmede asistanı senin ürünlerin ve senin tonunla konuşalım.</p></div>
+<section class="bolum or" id="demo"><svg id="ip4" class="ip" aria-hidden="true"><path fill="none" stroke="#fbeed9" stroke-width="4" stroke-linecap="round"/><g><path d="M-6 0L40-5Q54-6 58 0 54 6 40 5Z" fill="#fbeed9"/><path d="M4 0H16" stroke="#db4b2c" stroke-width="2.6" stroke-linecap="round"/></g></svg><svg id="ip5" class="ip" aria-hidden="true"><path fill="none" stroke="#db4b2c" stroke-width="4" stroke-linecap="round"/><g><path d="M-6 0L40-5Q54-6 58 0 54 6 40 5Z" fill="#db4b2c"/><path d="M4 0H16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g></svg><div><h2>Kendi ürünlerinle gör</h2><p class="p">Bilgilerini bırak. Görüşmede asistanı senin ürünlerin ve senin tonunla konuşalım.</p></div>
  <form id="form"><label>İsim soyisim<input id="ad" name="isim" autocomplete="name" maxlength="120" placeholder="Ayşe Yılmaz" pattern=".*\S.*" title="İsmini ve soyismini yaz" required></label>
   <label>Telefon<input id="tel" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05xx xxx xx xx" pattern="\+?[0-9 \(\)\-]{10,19}" title="Telefonunu alan koduyla yaz, örneğin 05xx xxx xx xx" required></label>
   <label>E-mail<input id="eposta" name="eposta" type="email" autocomplete="email" maxlength="120" placeholder="ayse@magazan.com" required></label>
@@ -648,6 +656,8 @@ async function sor(q){q=q.trim().slice(0,200);if(!q||mesgul)return;mesgul=true;c
  if(r.islem?.tip==='sepet')r.islem.urunler.forEach(sepeteEkle);
  const ad={k1:'Kabanları öne çıkar',k2:'Jean önerme',s1:'İade bilgisi',s2:'Kargo bilgisi'},k=[{samimi:'Samimi',sade:'Sade',resmi:'Resmî'}[st.ton]+' ton',...(r.kullanilan||[]).map(x=>ad[x]).filter(Boolean)];
  const n=document.createElement('div');n.className='kul';n.innerHTML='Kullanılan: '+k.map(x=>'<b>'+x+'</b>').join('')+(yedek?' <span>Yapay zekâ gecikti, hazır kurallar cevapladı.</span>':'');akis.append(n);akis.scrollTo({top:1e6,behavior:'smooth'});if(oneri.length)diz()}
+// mobilde sohbet kutusu mesajla büyür; yazma alanı parmağın altından kaymasın diye sayfa aynı miktarda kaydırılır
+{let b0=akis.offsetHeight;new ResizeObserver(()=>{const b=akis.offsetHeight,d=b-b0;b0=b;if(!d||innerWidth>900)return;const y=$('#sor').getBoundingClientRect().top-d;if(y>0&&y<innerHeight&&akis.getBoundingClientRect().bottom-d>72)scrollBy({top:d,behavior:'instant'})}).observe(akis)}
 const basla=()=>{tur++;mesgul=false;sohbet=[];oneri=[];sonU='';sepet=0;$('#sepet').textContent=0;akis.replaceChildren();bal(durum().ton==='resmi'?'Merhaba, size nasıl yardımcı olabilirim?':'Merhaba, bugün ne arıyorsun?','a');diz()};
 $('.cip').innerHTML=AS2.ORNEK.map(x=>'<button type="button">'+x+'</button>').join('');$('.cip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sor(b.textContent)});
 $('#sor').addEventListener('submit',e=>{e.preventDefault();const i=$('#sor-s');if(mesgul)return;sor(i.value);i.value=''});$('#sifir').addEventListener('click',basla);
@@ -656,10 +666,11 @@ $('#kendi').addEventListener('submit',e=>{e.preventDefault();const i=$('#kendi-s
 $('#odak').addEventListener('click',()=>setTimeout(()=>$('#sor-s').focus({preventScroll:true}),700));
 const canliBak=location.protocol.startsWith('http')?fetch('/api/durum').then(r=>r.json()).then(r=>{canli=r.canli===true}).catch(()=>{}):Promise.resolve();canliBak.then(kipYaz);
 
-// rafta her zaman iki tam sıra görünür: sütun sayısı ekrana göre seçilir, kutu yüksekliği iki sıraya eşitlenir
-const boyla=()=>{const m=$('.mgv');if(innerWidth<=900){m.style.height='';return}
- const W=raf.clientWidth-48,b=$('.vit>header').offsetHeight,H=Math.min(innerHeight-72-$('.egit').offsetHeight-28,900)-b,hedef=Math.max(140,((H-62)/2-65)*.75);
- raf.style.setProperty('--n',Math.max(2,Math.min(Math.ceil((W+14)/(hedef+14)-.1),Math.floor((W+14)/150))));m.style.height=Math.ceil(b+62+2*raf.firstElementChild.getBoundingClientRect().height/($('.mag').getBoundingClientRect().width/$('.mag').offsetWidth))+'px'};
+// çerçevenin tamamı menünün altında tek ekrana sığar, rafta iki tam sıra görünür: sığana kadar sütun eklenir. Alçak pencerede (ölçeği %125 olan ekranlar) .sik ile aralıklar küçülür
+const boyla=()=>{const m=$('.mgv'),M=$('.mag'),c=$('#canli');if(innerWidth<=900){m.style.height='';M.classList.remove('sik');c.style.scrollMarginTop='';return}
+ const sik=innerHeight<800;M.classList.toggle('sik',sik);const W=raf.clientWidth-48,b=$('.vit>header').offsetHeight,pay=sik?38:62,H=Math.min(innerHeight-72-24-4-$('.egit').offsetHeight,900)-b,olc=()=>pay+2*raf.firstElementChild.offsetHeight;
+ let n=Math.max(2,Math.floor((W+14)/264));const son=Math.floor((W+14)/104);do raf.style.setProperty('--n',n);while(olc()>H&&++n<=son);
+ m.style.height=b+Math.min(olc(),H)+'px';c.style.scrollMarginTop=12-M.offsetTop+'px'};
 // ---- mobil menü
 {const H=$('.ham'),N=$('#menu'),ana=[...document.body.children].filter(e=>e.tagName!=='HEADER'&&e.tagName!=='SCRIPT');
  const ac=v=>{H.setAttribute('aria-expanded',v);H.setAttribute('aria-label',v?'Menüyü kapat':'Menüyü aç');N.classList.toggle('ac',v);document.documentElement.classList.toggle('menu-ac',v);ana.forEach(e=>e.inert=v)};
@@ -708,7 +719,8 @@ $('.ray').innerHTML=[
 // ---- kaydırma
 
 const ned=$('#nedir'),NP=$('p',ned),IP=$('#iplik>path'),IG=$('#iplik>g');NP.innerHTML=NP.textContent.split(' ').map(w=>'<span>'+w+'</span>').join(' ');const NS=$$('span',NP);let IU=1;
-const iplikKur=()=>{const W=ned.clientWidth,H=innerHeight,x=v=>v*W,y=v=>v*H;IP.setAttribute('d',`M${x(-.04)} ${y(.24)}C${x(.2)} ${y(.12)} ${x(.42)} ${y(.14)} ${x(.62)} ${y(.22)}S${x(1.01)} ${y(.3)} ${x(.965)} ${y(.56)}S${x(.8)} ${y(.92)} ${x(.6)} ${y(.88)}S${x(.5)} ${y(.77)} ${x(.57)} ${y(.79)}S${x(.6)} ${y(.95)} ${x(.4)} ${y(.93)}S${x(.12)} ${y(.84)} ${x(.1)} ${y(1.1)}`);IU=IP.getTotalLength();IP.style.strokeDasharray=IU+' '+IU};iplikKur();
+const NY=$('.yap',ned);let NT=0,NB=0; // mobilde sahne yazının boyu kadardır, ekranın ortasında durur
+const iplikKur=()=>{const mob=innerWidth<=900&&!rm;ned.style.height=mob?'calc('+NY.offsetHeight+'px + 45svh)':'';NT=mob?parseFloat(getComputedStyle(NY).top)||0:0;NB=mob?innerHeight*.22:0;const W=ned.clientWidth,H=NY.offsetHeight,x=v=>v*W,y=v=>v*H;IP.setAttribute('d',(mob?`M${x(-.04)} ${y(.2)}C${x(.2)} ${y(.09)} ${x(.45)} ${y(.07)} ${x(.68)} ${y(.11)}S${x(1.02)} ${y(.16)} ${x(.975)} ${y(.55)}`:`M${x(-.04)} ${y(.24)}C${x(.2)} ${y(.12)} ${x(.42)} ${y(.14)} ${x(.62)} ${y(.22)}S${x(1.01)} ${y(.3)} ${x(.965)} ${y(.56)}`)+`S${x(.8)} ${y(.92)} ${x(.6)} ${y(.88)}S${x(.5)} ${y(.77)} ${x(.57)} ${y(.79)}S${x(.6)} ${y(.95)} ${x(.4)} ${y(.93)}S${x(.12)} ${y(.84)} ${x(.1)} ${y(1.1)}`);IU=IP.getTotalLength();IP.style.strokeDasharray=IU+' '+IU};iplikKur();
 // ölçüm bölümündeki krem iplik: yol, yazıların arasındaki boşluklardan geçecek şekilde ölçülerek çizilir, barların arkasında kalır
 const OY=$('#olcum .yap'),IP2=$('#iplik2>path'),IG2=$('#iplik2>g');let IU2=1;
 const iplik2Kur=()=>{const o=OY.getBoundingClientRect(),W=o.width,H=o.height,kutu=q=>{const g=document.createRange();g.selectNodeContents($(q,OY));const b=g.getBoundingClientRect();return {l:b.left-o.left,r:b.right-o.left,t:b.top-o.top,b:b.bottom-o.top}},bar=q=>{const b=$(q,OY).getBoundingClientRect();return {t:b.top-o.top,b:b.bottom-o.top}};
@@ -719,6 +731,20 @@ const iplik2Kur=()=>{const o=OY.getBoundingClientRect(),W=o.width,H=o.height,kut
   y=[[x(.4),-10],[x(.2),k(.3),x(.95),k(.1),x(.84),k(.55)],[x(.75),k(.98),x(.2),k(.95),x(.28),k(.55)],[x(.36),k(.2),x(.94),k(.7),.965*W,p.t+.3*(p.b-p.t)],[.985*W,a.t,.86*W,a.t+.2*D,.9*W,a.t+.5*D],[.95*W,m.t,.97*W,n.b,.86*W,n.b+.3*G],[.7*W,n.b+.75*G,.5*W,n.b+.75*G,.4*W,n.b+.5*G],[.3*W,n.b+.25*G,.1*W,n.b+.4*G,.1*W,H+20]];if(G<60)y.splice(-3,3,[.95*W,m.t,.985*W,m.b,.985*W,H+20])}
  IP2.setAttribute('d',y.map((c,i)=>(i?'C':'M')+c.map(v=>v.toFixed(1)).join(' ')).join(''));IU2=IP2.getTotalLength();IP2.style.strokeDasharray=IU2+' '+IU2};
 const igne=(P,G,U,t,k)=>{const u=t*U;P.style.strokeDashoffset=U-u;const a=P.getPointAtLength(Math.max(0,u-3)),b=P.getPointAtLength(u);G.setAttribute('transform',`translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.3}) scale(${k})`)};
+// sorulardan demo düğmesine inen ip: ucu ekranın belli bir yüksekliğini izler, iki bölümün sınırında renk değiştirir
+const SB=$('#sss'),DB=$('#demo'),DS=$$('details',SB),FD=$('#form .dug'),IP3=['ip3','ip4','ip5'].map(i=>[$('#'+i+'>path'),$('#'+i+'>g')]);let I3={};
+const iplik3Kur=()=>{const W=SB.clientWidth,o=SB.getBoundingClientRect().top,H=SB.offsetHeight,K=DS.map(d=>{const b=$('summary',d).getBoundingClientRect();return {x:b.right-9,y:b.top+b.height/2-o}}),x=K[0].x,g=W-x-9,e=Math.min(g*.28,12),m=e/(.35*Math.max(...K.slice(1).map((k,i)=>k.y-K[i].y)));
+ const yaz=(P,L)=>{P.setAttribute('d',L.map((c,i)=>(i?'C':'M')+c.map(v=>v.toFixed(1)).join(' ')).join(''));return P.getTotalLength()};
+ const y0=K[0].y,A=[[x+g*.55,-60],[x+g*.6,y0*.4,x+m*y0*.4,y0*.6,x,y0]];let q=-m;K.slice(1).forEach((k,i)=>{const a=K[i].y,c=(k.y-a)*.35;A.push([x+q*c,a+c,x+q*c,k.y-c,x,k.y]);q=-q});{const a=K.at(-1).y,c=(H-a)*.35;A.push([x+q*c,a+c,x,H-c,x,H],[x,H+20,x,H+40,x,H+60])}
+ const u3=yaz(IP3[0][0],A),d=DB.getBoundingClientRect(),fr=$('#form').getBoundingClientRect(),bt=FD.getBoundingClientRect(),ft=fr.top-d.top,gx=fr.right+Math.min((W-fr.right)/2,38),br=bt.right,by=bt.top+bt.height/2-d.top,ort=(ft+by)/2;
+ const y1=ft+30,c1=(ort-y1)*.4,gs=gx-e*.7,lx=br+12,mx=(gx+lx)/2,B=[[x,-60],[x,-40,x,-20,x,0],[x,y1*.45,gx,y1*.5,gx,y1],[gx,y1+c1,gs,ort-c1,gs,ort],[gs,ort+c1,gx,by-c1,gx,by]];const ua=yaz(IP3[1][0],B);B.push([gx,by+26,mx+(gx-mx)*.6,by+42,mx,by+42],[mx-(mx-lx)*.6,by+42,lx,by+34,lx,by+20],[lx,by+7,br+8,by,br,by]);
+ const u4=yaz(IP3[1][0],B);yaz(IP3[2][0],B);$('#ip5').style.clipPath='inset('+ft+'px '+(W-fr.right)+'px '+(d.bottom-fr.bottom)+'px '+fr.left+'px round 18px)';
+ [u3,u4,u4].forEach((u,i)=>IP3[i][0].style.strokeDasharray=u+' '+u);I3={K,u3,ua,u4,by}};
+const boyda=(P,u,y)=>{let a=0,b=u;for(let i=0;i<14;i++){const m=(a+b)/2;P.getPointAtLength(m).y<y?a=m:b=m}return b};
+const iplik3=()=>{if(!I3.K)return;const kalan=document.documentElement.scrollHeight-innerHeight-scrollY,uc=rm?1e6:Math.max(innerHeight*.62,innerHeight-kalan*.76),a=uc-SB.getBoundingClientRect().top,b=uc-DB.getBoundingClientRect().top,{K,u3,ua,u4,by}=I3;
+ igne(...IP3[0],u3,a>-60?boyda(IP3[0][0],u3,a)/u3:0,.8);K.forEach((k,i)=>DS[i].classList.toggle('dk',a>k.y));
+ const t=b<-60?0:b<by?boyda(IP3[1][0],ua,b)/u4:kis((ua+(u4-ua)*kis((b-by)/110))/u4);igne(...IP3[1],u4,t,.8);igne(...IP3[2],u4,t,.8);FD.classList.toggle('vardi',t>.995)};
+for(const b of [SB,DB])new ResizeObserver(()=>{iplik3Kur();iste()}).observe(b);
 const KR=$$('.kart'),MG=$('.mag');
 const S=Object.fromEntries(['sorun','egitim','an','olcum'].map(i=>[i,$('#'+i)])),ray=$('.ray'),AD=$$('.adim>div'),MP=$$('#masa .parca');
 const oran=e=>rm?1:kis(-e.getBoundingClientRect().top/(e.offsetHeight-innerHeight));
@@ -727,7 +753,7 @@ const ciz=()=>{bekle=0;yukCiz();const y=scrollY,hiz=y-sonY;sonY=y;
  if(y<innerHeight*1.2&&!rm)MP.forEach((g,n)=>{const [,x,yy,a]=MASA[n];g.style.transform=`translate(${x*(1+y/2600)}px,${yy-y*(.05+n*.022)}px) rotate(${a+y*.02*(n%2?1:-1)}deg)`});
  if(!rm){const r=MG.getBoundingClientRect(),k=kis((innerHeight-r.top)/(innerHeight*.75));MG.style.transform=k<1?`scale(${.86+.14*yum(k)})`:'none';
  KR.forEach((c,i)=>{const n=KR[i+1];if(!n)return;const h=c.offsetHeight,t=ara(n.getBoundingClientRect().top,c.getBoundingClientRect().top+h,c.getBoundingClientRect().top+16);c.style.transform=`scale(${1-.05*t})`})}
- {const t=oran(ned);igne(IP,IG,IU,ara(t,.02,.96),1);const n=ara(t,.06,.8)*NS.length;NS.forEach((e,i)=>e.classList.toggle('on',i<n))}
+ {const t=rm?1:kis((NT+NB-ned.getBoundingClientRect().top)/(NB+ned.offsetHeight-NY.offsetHeight));igne(IP,IG,IU,ara(t,.02,.96),1);const n=ara(t,.06,.8)*NS.length;NS.forEach((e,i)=>e.classList.toggle('on',i<n))}
  let p=oran(S.sorun);const n=Math.round(ara(p,.04,.62)*AS.length);AS.forEach((e,i)=>e.classList.toggle('on',sira[i]<n));S.sorun.classList.toggle('bul',p>.74);
  p=oran(S.egitim);const k=innerWidth<900?.62:1;
  KP.forEach((g,i)=>{const [st,,x,yy,a,,r]=P[i],b=.07+st*.19+(i%2)*.025,t=yum(ara(p,b,b+.13));g.style.transform=`translate(${x*k*(1-t)}px,${yy*k*(1-t)}px) rotate(${a*(1-t)}deg)`;const d=t>.96;$('.k',g).style.fill=d?r:'#fff';$('.d',g).style.stroke=d?'#fff':'#000';$('.d',g).style.strokeOpacity=d?.65:1;$('.o',g).style.opacity=1-t});
@@ -736,10 +762,10 @@ const ciz=()=>{bekle=0;yukCiz();const y=scrollY,hiz=y-sonY;sonY=y;
  p=oran(S.an);if(!rm)ray.style.transform=`translateX(${-ara(p,.06,.94)*(ray.scrollWidth-innerWidth)}px)`;
  sal+=(kis(hiz*.12,-9,9)-sal)*.25;if(Math.abs(sal)<.03)sal=0;ray.style.setProperty('--sal',sal.toFixed(2)+'deg');
  p=oran(S.olcum);igne(IP2,IG2,IU2,ara(p,.02,.95),.8);const t=yum(ara(p,.05,.6)),W=innerWidth;$('.top.a').style.width=30+t*52+'vw';$('.top.b').style.width=30+t*28+'vw';$('.mez').style.width=ara(p,.25,.8)*100+'vw';
- const f=$('.fark');f.style.left=`calc(58vw - var(--kenar))`;f.style.width='24vw';S.olcum.classList.toggle('olc',p>.7);
+ const f=$('.fark');f.style.left=`calc(58vw - var(--kenar))`;f.style.width='24vw';S.olcum.classList.toggle('olc',p>.7);iplik3();
  if(sal)iste()};
 const iste=()=>{if(!bekle)bekle=requestAnimationFrame(ciz)};
-addEventListener('scroll',iste,{passive:true});addEventListener('resize',()=>{boyla();sigdir();iplikKur();iplik2Kur();iste()});basla();boyla();sigdir();iplik2Kur();ciz();document.fonts?.ready.then(()=>{boyla();sigdir();iplik2Kur();iste()});
+addEventListener('scroll',iste,{passive:true});addEventListener('resize',()=>{boyla();sigdir();iplikKur();iplik2Kur();iste()});basla();boyla();sigdir();iplik2Kur();ciz();document.fonts?.ready.then(()=>{boyla();sigdir();iplikKur();iplik2Kur();iste()});
 
 // ---- sosyal medya (verilen React bileşeninin düz JavaScript uyarlaması)
 {const kare=(f,i)=>'<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="'+f+'"/>'+i+'</svg>',IK={
