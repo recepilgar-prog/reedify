@@ -248,7 +248,7 @@ h1 .sat{display:block}
 .sbt .ad{padding:14px 18px;border-bottom:1.5px solid #000;display:flex;align-items:center;gap:12px;font-weight:500;line-height:1.2}
 .sbt .ad::before{content:"";width:14px;height:14px;background:var(--mercan);flex:none}
 .sbt .ad small{display:block;font-weight:400;font-size:14px;color:var(--gri)}
-.sbt .ad button{margin-left:auto;background:none;border:0;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;padding:0;flex:none}.sbt .ad span,.sbt .ad button{white-space:nowrap}@media(max-width:374px){.sbt .ad{padding-inline:14px;gap:8px;font-size:15px}.sbt .ad button{font-size:14px}}
+.sbt .ad button{margin-left:auto;background:none;border:0;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;padding:0;flex:none}.sbt .ad span,.sbt .ad button{white-space:nowrap}#kip i{font-style:normal}#kip::first-letter{text-transform:uppercase}@media(max-width:480px){#kip i{display:none}}@media(max-width:374px){.sbt .ad{padding-inline:14px;gap:8px;font-size:15px}.sbt .ad button{font-size:14px}}
 .akis{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;font-size:16.5px;line-height:1.4;scrollbar-width:thin}
 .akis>*{animation:gel .35s cubic-bezier(.2,.9,.3,1) both}@keyframes gel{from{opacity:0;transform:translateY(14px)}}
 .akis .kul{font-size:14px;align-self:start}
@@ -644,7 +644,7 @@ const diz=()=>{const e=MT.duzenle(AS2.egitimYap(durum())),L=MT.urunSec(U,e,bugun
 const sepeteEkle=()=>{sepet++;const k=$('#sepet');k.textContent=sepet;k.classList.remove('zip');void k.offsetWidth;k.classList.add('zip')};
 raf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sonU=U[b.closest('.uk').dataset.i].ad;sepeteEkle();b.classList.add('ok');b.textContent='✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='+'},1200)});
 const bal=(t,k)=>{const p=document.createElement('div');p.className='bal '+k;p.textContent=t;akis.append(p);akis.scrollTo({top:1e6,behavior:'smooth'});return p};
-const kipYaz=()=>$('#kip').textContent=canli?'Canlı yapay zekâ':'Hızlı deneme, hazır kurallarla';
+const kipYaz=()=>$('#kip').innerHTML=canli?'Canlı yapay zekâ':'<i>Hızlı deneme, </i>hazır kurallarla';
 const yerelCevap=(q,st)=>{const egitim=AS2.egitimYap(st),h=AS2.yerel(q,st,MT.urunSec(U,MT.duzenle(egitim),bugun),U,sonU),r=MT.denetle(h,{egitim,urunler:U,bugun});return {yanit:r.uyari.length?r.guvenli:r.yanit,urunler:r.urunler.map(u=>u.ad),islem:r.islem,kullanilan:r.kullanilan}};
 const bekleT=ms=>new Promise(r=>setTimeout(r,ms));
 async function sor(q){q=q.trim().slice(0,200);if(!q||mesgul)return;mesgul=true;const t=tur,st=durum();bal(q,'m');sohbet.push({kim:'musteri',metin:q});
